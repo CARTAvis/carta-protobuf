@@ -21,6 +21,9 @@ CARTA version 6
    * - Version
      - Date
      - Description
+   * - ``30.3.0``
+     - 17/12/26
+     - Added ``spectral_system`` to :carta:ref:`MomentRequest` message to log the spectral ranges of a moment image in the requested spectral system.
    * - ``30.2.0``
      - 08/12/25
      - Added ``vector_overlay_settings`` to :carta:ref:`ImageProperties` message to update vector overlay after session resume.
