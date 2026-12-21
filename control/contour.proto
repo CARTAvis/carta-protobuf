@@ -28,8 +28,14 @@ message SetContourParameters {
     int32 contour_chunk_size = 9;
     reserved 10;
     reserved "channel_range";
-    // Explicit channel for a single channel-map contour request
-    optional sfixed32 channel = 11;
-    // Explicit Stokes for a single channel-map contour request
-    optional sfixed32 stokes = 12;
+    // The channel and Stokes of a single channel map contour request. Unset for a request for the current channel
+    ChannelMapTarget channel_map_target = 11;
+}
+
+// The channel and Stokes that a channel map contour request is for
+message ChannelMapTarget {
+    // Channel to calculate contours for
+    sfixed32 channel = 1;
+    // Stokes to calculate contours for
+    sfixed32 stokes = 2;
 }
