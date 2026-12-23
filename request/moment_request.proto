@@ -16,6 +16,11 @@ message MomentRequest {
     bool keep = 8;
     // Set the rest frequency (Hz) of the image
     double rest_freq = 9;
+    // Stokes index, or the ``PolarizationType`` value of a computed polarization, as in SET_IMAGE_CHANNELS
+    sfixed32 stokes = 11;
+    // File IDs of the moment images, one for each of the moments. They must not be negative or used by another image.
+    // If it is empty, the backend chooses the IDs. The IDs in the response are the ones that are used.
+    repeated sfixed32 output_file_ids = 12;
 }
 
 message MomentResponse {
