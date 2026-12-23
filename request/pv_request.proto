@@ -24,7 +24,7 @@ message PvRequest {
     sfixed32 stokes = 8;
     // File ID of the PV image, as a list of one ID. It must not be negative or used by another image. If it is empty, the
     // backend chooses the ID. It is not used for a preview.
-    repeated sfixed32 generated_file_ids = 9;
+    repeated sfixed32 output_file_ids = 9;
 }
 
 message PvResponse {

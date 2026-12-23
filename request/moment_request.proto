@@ -20,7 +20,7 @@ message MomentRequest {
     sfixed32 stokes = 11;
     // File IDs of the moment images, one for each of the moments. They must not be negative or used by another image.
     // If it is empty, the backend chooses the IDs. The IDs in the response are the ones that are used.
-    repeated sfixed32 generated_file_ids = 12;
+    repeated sfixed32 output_file_ids = 12;
 }
 
 message MomentResponse {

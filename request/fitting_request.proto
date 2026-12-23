@@ -33,7 +33,7 @@ message FittingRequest {
     sfixed32 stokes = 11;
     // File IDs of the created images: the model image first, then the residual image. They must not be negative or used
     // by another image. If it is empty, the backend chooses the IDs.
-    repeated sfixed32 generated_file_ids = 12;
+    repeated sfixed32 output_file_ids = 12;
 }
 
 // FITTING_RESPONSE:
