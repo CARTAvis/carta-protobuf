@@ -23,6 +23,9 @@ message PvRequest {
     // Plane of the source image to use, also for a preview. The channel is not used, because spectral_range gives the
     // channels. If it is not set, the backend uses the current plane of the image.
     ImagePlane plane = 8;
+    // File ID of the PV image, as a list of one ID. It must not be negative or used by another image. If it is empty, the
+    // backend chooses the ID. It is not used for a preview.
+    repeated sfixed32 generated_file_ids = 9;
 }
 
 message PvResponse {

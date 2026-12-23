@@ -19,6 +19,9 @@ message MomentRequest {
     // Plane of the image to use. The channel is not used, because spectral_range gives the channels.
     // If it is not set, the backend uses the current plane of the image.
     ImagePlane plane = 11;
+    // File IDs of the moment images, one for each of the moments. They must not be negative or used by another image.
+    // If it is empty, the backend chooses the IDs. The IDs in the response are the ones that are used.
+    repeated sfixed32 generated_file_ids = 12;
 }
 
 message MomentResponse {

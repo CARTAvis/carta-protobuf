@@ -29,6 +29,9 @@ message FittingRequest {
     FittingSolverType solver = 9;
     // Plane of the image to fit. If it is not set, the backend uses the current plane of the image.
     ImagePlane plane = 10;
+    // File IDs of the created images: the model image first, then the residual image. They must not be negative or used
+    // by another image. If it is empty, the backend chooses the IDs.
+    repeated sfixed32 generated_file_ids = 11;
 }
 
 // FITTING_RESPONSE:
