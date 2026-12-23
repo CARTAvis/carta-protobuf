@@ -27,6 +27,8 @@ message FittingRequest {
     double offset = 8;
     // Solver of the linear least squares system in the fitting
     FittingSolverType solver = 9;
+    // Plane of the image to fit. If it is not set, the backend uses the current plane of the image.
+    ImagePlane plane = 10;
 }
 
 // FITTING_RESPONSE:
@@ -55,6 +57,8 @@ message FittingResponse {
     repeated double integrated_flux_values = 10;
     // Fitting result: errors of integrated flux of each component
     repeated double integrated_flux_errors = 11;
+    // Plane of the image that was fitted
+    ImagePlane plane = 12;
 }
 
 // FITTING_PROGRESS:

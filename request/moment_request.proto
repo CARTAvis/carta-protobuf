@@ -16,6 +16,9 @@ message MomentRequest {
     bool keep = 8;
     // Set the rest frequency (Hz) of the image
     double rest_freq = 9;
+    // Plane of the image to use. The channel is not used, because spectral_range gives the channels.
+    // If it is not set, the backend uses the current plane of the image.
+    ImagePlane plane = 11;
 }
 
 message MomentResponse {
@@ -23,6 +26,8 @@ message MomentResponse {
     string message = 2;
     repeated OpenFileAck open_file_acks = 3;
     bool cancel = 4;
+    // Plane of the image that was used
+    ImagePlane plane = 5;
 }
 
 message MomentProgress {

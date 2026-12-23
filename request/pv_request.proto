@@ -20,6 +20,9 @@ message PvRequest {
     bool keep = 6;
     // Parameters for preview mode
     PvPreviewSettings preview_settings = 7;
+    // Plane of the source image to use, also for a preview. The channel is not used, because spectral_range gives the
+    // channels. If it is not set, the backend uses the current plane of the image.
+    ImagePlane plane = 8;
 }
 
 message PvResponse {
@@ -33,6 +36,8 @@ message PvResponse {
     PvPreviewData preview_data = 4;
     // Defines whether PV_REQUEST was canceled
     bool cancel = 5;
+    // Plane of the source image that was used
+    ImagePlane plane = 6;
 }
 
 message PvProgress {
