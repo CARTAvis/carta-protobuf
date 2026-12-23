@@ -21,9 +21,9 @@ CARTA version 6
    * - Version
      - Date
      - Description
-   * - ``30.3.0``
+   * - ``31.0.0``
      - 23/12/26
-     - Added sub-message :carta:ref:`ImagePlane`, and ``plane`` to :carta:ref:`MomentRequest`, :carta:ref:`MomentResponse`, :carta:ref:`PvRequest`, :carta:ref:`PvResponse`, :carta:ref:`FittingRequest` and :carta:ref:`FittingResponse`, to choose the plane that an image is made from. Added ``IMAGE_REQUEST_PLANE`` to :carta:ref:`ServerFeatureFlags`. Added ``generated_file_ids`` to :carta:ref:`MomentRequest`, :carta:ref:`PvRequest` and :carta:ref:`FittingRequest`, to choose the file IDs of the new images.
+     - Added ``stokes`` to :carta:ref:`MomentRequest` and :carta:ref:`PvRequest`, and ``channel`` and ``stokes`` to :carta:ref:`FittingRequest`, to choose the plane that an image is made from. The backend no longer uses the current plane of the image. Added ``generated_file_ids`` to :carta:ref:`MomentRequest`, :carta:ref:`PvRequest` and :carta:ref:`FittingRequest`, to choose the file IDs of the new images.
    * - ``30.2.0``
      - 08/12/25
      - Added ``vector_overlay_settings`` to :carta:ref:`ImageProperties` message to update vector overlay after session resume.

@@ -16,9 +16,8 @@ message MomentRequest {
     bool keep = 8;
     // Set the rest frequency (Hz) of the image
     double rest_freq = 9;
-    // Plane of the image to use. The channel is not used, because spectral_range gives the channels.
-    // If it is not set, the backend uses the current plane of the image.
-    ImagePlane plane = 11;
+    // Stokes index, or the ``PolarizationType`` value of a computed polarization, as in SET_IMAGE_CHANNELS
+    sfixed32 stokes = 11;
     // File IDs of the moment images, one for each of the moments. They must not be negative or used by another image.
     // If it is empty, the backend chooses the IDs. The IDs in the response are the ones that are used.
     repeated sfixed32 generated_file_ids = 12;
@@ -29,8 +28,6 @@ message MomentResponse {
     string message = 2;
     repeated OpenFileAck open_file_acks = 3;
     bool cancel = 4;
-    // Plane of the image that was used
-    ImagePlane plane = 5;
 }
 
 message MomentProgress {

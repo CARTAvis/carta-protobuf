@@ -197,8 +197,6 @@ enum ServerFeatureFlags {
     USER_PREFERENCES = 16;
     USER_LAYOUTS = 32;
     SCRIPTING = 64;
-    // Uses the plane given in MOMENT_REQUEST, PV_REQUEST and FITTING_REQUEST, and returns the plane that it used.
-    IMAGE_REQUEST_PLANE = 512;
 }
 
 enum FileFeatureFlags {

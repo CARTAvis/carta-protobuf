@@ -301,14 +301,6 @@ message GaussianComponent {
     double pa = 4;
 }
 
-// Plane of an image that a new image is made from
-message ImagePlane {
-    // Channel index
-    sfixed32 channel = 1;
-    // Stokes index, or the ``PolarizationType`` value of a computed polarization, as in SET_IMAGE_CHANNELS
-    sfixed32 stokes = 2;
-}
-
 // Preview parameters of a PV_REQUEST
 message PvPreviewSettings {
     // Preview ID for the PV preview viewer
