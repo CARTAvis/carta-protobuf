@@ -21,6 +21,9 @@ CARTA version 6
    * - Version
      - Date
      - Description
+   * - ``dev-rust``
+     - 28/12/26
+     - Added ``ast_frame_set`` to :carta:ref:`FileInfoExtended` message, with the world coordinates as AST text. New fields on this branch have numbers from 1000.
    * - ``30.2.0``
      - 08/12/25
      - Added ``vector_overlay_settings`` to :carta:ref:`ImageProperties` message to update vector overlay after session resume.

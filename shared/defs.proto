@@ -59,6 +59,10 @@ message FileInfoExtended {
     repeated HeaderEntry computed_entries = 8;
     // Axes numbers for directions, spectral, and stokes
     AxesNumbers axes_numbers = 9;
+    // The world coordinates as an AST FrameSet in the native text of AST. The base frame has the pixel
+    // axes of the file in the order of the file, and the center of the first pixel is at 1. The current
+    // frame has the coordinates of the file. Empty if the image has no world coordinates.
+    string ast_frame_set = 1000;
 }
 
 message HeaderEntry {
