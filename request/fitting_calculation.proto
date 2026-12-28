@@ -1,0 +1,38 @@
+syntax = "proto3";
+package CARTA;
+
+import "defs.proto";
+import "enums.proto";
+import "open_file.proto";
+import "outcome.proto";
+import "selection.proto";
+
+message FittingCalculation {
+    ImagePlane plane = 1;
+    // The field of view is a rectangle. Left out for the whole image
+    RegionShape region = 2;
+    // NaN for a value that the backend has to find
+    repeated GaussianComponent initial_values = 3;
+    repeated bool fixed_params = 4;
+    double offset = 5;
+    FittingSolverType solver = 6;
+    // Left out for no image
+    optional sfixed32 model_file_id = 7;
+    optional sfixed32 residual_file_id = 8;
+}
+
+message FittingCalculationAck {
+    Outcome outcome = 1;
+    // Those that were used, also if the backend found them
+    repeated GaussianComponent initial_values = 2;
+    repeated GaussianComponent result_values = 3;
+    repeated GaussianComponent result_errors = 4;
+    double offset_value = 5;
+    double offset_error = 6;
+    repeated double integrated_flux_values = 7;
+    repeated double integrated_flux_errors = 8;
+    string integrated_flux_unit = 9;
+    string log = 10;
+    OpenFileAck model_image = 11;
+    OpenFileAck residual_image = 12;
+}

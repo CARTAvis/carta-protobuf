@@ -3,6 +3,7 @@ package CARTA;
 
 import "enums.proto";
 import "defs.proto";
+import "selection.proto";
 
 message VectorOverlayTileData {
   // The file ID that the vector overlay image corresponds to
@@ -23,4 +24,6 @@ message VectorOverlayTileData {
   repeated TileData angle_tiles = 8;
   // Progress of the vector overlay being sent. If this is zero, the message is assumed to contain the entire contour sets
   double progress = 9;
+    // Replaces `channel` and `progress`
+    PartOfResult part = 1000;
 }

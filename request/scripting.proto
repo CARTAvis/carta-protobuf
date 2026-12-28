@@ -1,6 +1,7 @@
 syntax = "proto3";
 package CARTA;
 
+import "outcome.proto";
 message ScriptingRequest {
   // Used to connect a single scripting request to its response
   sfixed32 scripting_request_id = 1;
@@ -25,4 +26,5 @@ message ScriptingResponse {
     string message = 3;
     // JSON-parsable response. e.g. "true", or the base64-encoded string
     string response = 4;
+    Outcome outcome = 1000;
 };

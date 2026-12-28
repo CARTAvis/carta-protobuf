@@ -3,6 +3,7 @@ package CARTA;
 
 import "defs.proto";
 import "enums.proto";
+import "outcome.proto";
 
 // OPEN_FILE:
 // Requests the opening of a specific file.
@@ -41,4 +42,5 @@ message OpenFileAck {
     fixed32 file_feature_flags = 6;
     // Beam table for multiple-beam images
     repeated Beam beam_table = 7;
+    Outcome outcome = 1000;
 }

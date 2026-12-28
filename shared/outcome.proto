@@ -1,0 +1,13 @@
+syntax = "proto3";
+package CARTA;
+
+import "enums.proto";
+
+// In each answer. An answer without it is an error of the protocol
+message Outcome {
+    ErrorCode code = 1;
+    // Why it failed, for the user
+    string message = 2;
+    // It worked, but the user should know this
+    repeated string notes = 3;
+}

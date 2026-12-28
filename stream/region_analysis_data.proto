@@ -1,0 +1,106 @@
+syntax = "proto3";
+package CARTA;
+
+import "defs.proto";
+import "outcome.proto";
+import "selection.proto";
+
+// All that one pass over the pixels gives. The frontend calculates the other statistics from it. With n for
+// `valid_pixel_count`, s for `sum` and q for `squares`:
+//   NumPixels    n
+//   NanCount     region_pixel_count - n
+//   Mean         s / n
+//   SumSq        q + s * s / n
+//   RMS          sqrt(SumSq / n)
+//   Sigma        sqrt(q / (n - 1)), and 0 if n is 1 or if min and max are equal
+//   Extrema      min if its absolute value is larger than that of max, and else max
+//   FluxDensity  s * flux_factor
+// If n is 0, all are NaN except NumPixels and NanCount. The standard deviation of a histogram is NaN if n is 1.
+message BasicStatistics {
+    // Pixels with a value. This is NumPixels
+    double valid_pixel_count = 1;
+    // Pixels of the region that are in the image, also those without a value
+    double region_pixel_count = 2;
+    double sum = 3;
+    // The sum of the squares of the distances from the mean
+    double squares = 4;
+    float min = 5;
+    float max = 6;
+    // From a sum to a flux density. Left out if the image has none
+    optional double flux_factor = 7;
+    DoublePoint min_position = 8;
+    DoublePoint max_position = 9;
+    ImageBounds bounds = 10;
+    // Only for a computed polarization: that of the mean I, Q, U and V over the pixels that have a result
+    optional double polarization_of_means = 11;
+}
+
+message QuantileStatistics {
+    double median = 1;
+    double q1 = 2;
+    double q3 = 3;
+    // The median of the distances from the median
+    double mad = 4;
+}
+
+// One value for each channel in each list, little-endian
+message SpectralStatistics {
+    double region_pixel_count = 1;
+    bytes valid_pixel_counts_fp64 = 2;
+    bytes sums_fp64 = 3;
+    bytes squares_fp64 = 4;
+    bytes mins_fp32 = 5;
+    bytes maxs_fp32 = 6;
+    // NaN for a channel without one. Empty if no channel has one
+    bytes flux_factors_fp64 = 7;
+    bytes polarizations_of_means_fp64 = 8;
+    // For a single pixel. Then only `flux_factors_fp64` can be there too
+    bytes values_fp32 = 9;
+}
+
+message SpectralQuantiles {
+    bytes medians_fp64 = 1;
+    bytes q1_fp64 = 2;
+    bytes q3_fp64 = 3;
+    bytes mads_fp64 = 4;
+}
+
+// A draft or an unfinished spectrum. NaN where a channel is not calculated yet. Never kept in the cache
+message ShownSpectra {
+    repeated SpectralProfile profiles = 1;
+}
+
+message LargeHistogram {
+    double bin_width = 1;
+    double first_bin_center = 2;
+    // Whole numbers. They are exact up to 2^53, and JavaScript reads them without a 64-bit integer type
+    repeated double bins = 3;
+    BasicStatistics statistics = 4;
+}
+
+message PointProfiles {
+    // The pixel that was read. In a matched image, only the backend knows it
+    sfixed32 x = 1;
+    sfixed32 y = 2;
+    float value = 3;
+    // In the order of the request
+    repeated SpatialProfile profiles = 4;
+}
+
+// The header has the ID of the RegionAnalysis. So the frontend knows the region, the kind and the settings
+message RegionAnalysisData {
+    ImagePlane plane = 1;
+    // 1 when it is complete. Also 1 after a failure
+    float progress = 2;
+    Outcome outcome = 3;
+    // None: only the progress is new
+    oneof result {
+        BasicStatistics statistics = 4;
+        QuantileStatistics quantiles = 5;
+        SpectralStatistics spectrum = 6;
+        SpectralQuantiles quantile_spectrum = 7;
+        ShownSpectra shown_spectra = 8;
+        LargeHistogram histogram = 9;
+        PointProfiles point = 10;
+    }
+}

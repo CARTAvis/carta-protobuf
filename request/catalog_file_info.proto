@@ -2,6 +2,7 @@ syntax = "proto3";
 package CARTA;
 
 import "defs.proto";
+import "outcome.proto";
 
 message CatalogFileInfoRequest {
     string directory = 1;
@@ -13,4 +14,5 @@ message CatalogFileInfoResponse {
     string message = 2;
     CatalogFileInfo file_info = 3;
     repeated CatalogHeader headers = 4;
+    Outcome outcome = 1000;
 }

@@ -1,0 +1,8 @@
+syntax = "proto3";
+package CARTA;
+
+// Has no answer of its own. The request that it stops still gets its one answer: a success if it was already done.
+// A request that has ended or was replaced is left alone
+message CancelRequest {
+    fixed32 request_id = 1;
+}

@@ -3,6 +3,7 @@ package CARTA;
 
 import "enums.proto";
 import "defs.proto";
+import "selection.proto";
 
 message RasterTileSync {
     // The file ID that the raster image corresponds to
@@ -38,4 +39,8 @@ message RasterTileData {
     sfixed32 animation_id = 7;
     // List of tile data
     repeated TileData tiles = 8;
+    // Replaces `sync_id` and `animation_id`. See FrameSync
+    fixed32 frame_id = 1000;
+    // Replaces `file_id`, `channel` and `stokes`
+    ImagePlane plane = 1001;
 }

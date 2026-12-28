@@ -83,6 +83,22 @@ enum EventType {
     REMOTE_FILE_REQUEST = 88;
     REMOTE_FILE_RESPONSE = 89;
     CHANNEL_MAP_FLOW_CONTROL = 90;
+    CANCEL_REQUEST = 1000;
+    REQUEST_PROGRESS = 1001;
+    MOMENT_CALCULATION = 1002;
+    MOMENT_CALCULATION_ACK = 1003;
+    PV_CALCULATION = 1004;
+    PV_CALCULATION_ACK = 1005;
+    PV_PREVIEW_REQUEST = 1006;
+    PV_PREVIEW_IMAGE = 1007;
+    FITTING_CALCULATION = 1008;
+    FITTING_CALCULATION_ACK = 1009;
+    REGION_ANALYSIS = 1010;
+    REGION_ANALYSIS_DATA = 1011;
+    SET_IMAGE_VIEW = 1012;
+    SET_CHANNEL_MAP_VIEW = 1013;
+    FRAME_SYNC = 1014;
+    FRAME_RECEIVED = 1015;
 }
 
 enum SessionType {
@@ -162,6 +178,8 @@ enum StatsType {
     Quartile = 21;
     Q1 = 22;
     Q3 = 23;
+    // Only for a computed polarization: that of the mean I, Q, U and V, not the mean of that of each pixel
+    MeanOfComponents = 1000;
 }
 
 enum ErrorSeverity {
@@ -350,4 +368,28 @@ enum FittingSolverType {
     Cholesky = 1; // Uses a Cholesky decomposition
     Mcholesky = 2; // Uses a modified Cholesky decomposition
     Svd = 3; // Uses a singular value decomposition
+}
+
+enum ErrorCode {
+    ERROR_NONE = 0;
+    ERROR_INVALID_REQUEST = 1;
+    ERROR_NOT_FOUND = 2;
+    ERROR_NO_PERMISSION = 3;
+    ERROR_FILE_EXISTS = 4;
+    ERROR_UNSUPPORTED = 5;
+    ERROR_READ_FAILED = 6;
+    ERROR_WRITE_FAILED = 7;
+    ERROR_OUT_OF_MEMORY = 8;
+    ERROR_CANCELLED = 9;
+    ERROR_INTERNAL = 10;
+}
+
+enum AxisKind {
+    AXIS_OTHER = 0;
+    AXIS_LONGITUDE = 1;
+    AXIS_LATITUDE = 2;
+    AXIS_SPECTRAL = 3;
+    AXIS_STOKES = 4;
+    AXIS_TIME = 5;
+    AXIS_LINEAR = 6;
 }

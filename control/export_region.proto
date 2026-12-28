@@ -3,6 +3,8 @@ package CARTA;
 
 import "defs.proto";
 import "enums.proto";
+import "outcome.proto";
+import "styled_region.proto";
 
 // EXPORT_REGION:
 // Requests exporting the specified regions to a file on the server.
@@ -23,6 +25,8 @@ message ExportRegion {
     string file = 6;
     // Optional overwrite existing file
     bool overwrite = 7;
+    // Replaces `region_styles`
+    repeated StyledRegion styled_regions = 1000;
 }
 
 // EXPORT_REGION_ACK
@@ -36,4 +40,5 @@ message ExportRegionAck {
     repeated string contents = 3;
     // Request for overwrite confirmation
     bool overwrite_confirmation_required = 4;
+    Outcome outcome = 1000;
 }

@@ -1,0 +1,39 @@
+syntax = "proto3";
+package CARTA;
+
+import "defs.proto";
+import "enums.proto";
+import "open_file.proto";
+import "outcome.proto";
+import "selection.proto";
+
+message MomentOutput {
+    Moment moment = 1;
+    sfixed32 file_id = 2;
+}
+
+message MomentCalculation {
+    ImageSelection selection = 1;
+    repeated MomentOutput outputs = 2;
+    MomentAxis axis = 3;
+    MomentMask mask = 4;
+    // In the unit of the image: one for all channels, or one for each channel of the selection
+    repeated DoubleBounds pixel_ranges = 5;
+    // In Hz. Left out for that of the image
+    optional double rest_freq = 6;
+    // Only for the names of the images
+    bool keep = 7;
+}
+
+message MomentImage {
+    // Also after a failure
+    MomentOutput output = 1;
+    Outcome outcome = 2;
+    OpenFileAck image = 3;
+}
+
+message MomentCalculationAck {
+    // A failure only if there is no image at all
+    Outcome outcome = 1;
+    repeated MomentImage images = 2;
+}

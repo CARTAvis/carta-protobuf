@@ -3,6 +3,7 @@ package CARTA;
 
 import "defs.proto";
 import "enums.proto";
+import "outcome.proto";
 
 // REGION_LIST_REQUEST:
 // Requests the list of available region files for a given directory.
@@ -31,4 +32,5 @@ message RegionListResponse {
     // List of available subdirectories, with number of items and modified date
     repeated DirectoryInfo subdirectories = 6;
     bool cancel = 7;
+    Outcome outcome = 1000;
 }

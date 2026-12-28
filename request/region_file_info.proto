@@ -2,6 +2,7 @@ syntax = "proto3";
 package CARTA;
 
 import "defs.proto";
+import "outcome.proto";
 
 // REGION_FILE_INFO_REQUEST:
 // Requests contents for a specific region file on the server
@@ -25,4 +26,5 @@ message RegionFileInfoResponse {
     FileInfo file_info = 3;
     // Contents of file; each string is a line
     repeated string contents = 4;
+    Outcome outcome = 1000;
 }

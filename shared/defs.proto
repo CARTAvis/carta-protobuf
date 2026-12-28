@@ -63,6 +63,7 @@ message FileInfoExtended {
     // axes of the file in the order of the file, and the center of the first pixel is at 1. The current
     // frame has the coordinates of the file. Empty if the image has no world coordinates.
     string ast_frame_set = 1000;
+    ImageDescription description = 1001;
 }
 
 message HeaderEntry {
@@ -71,6 +72,40 @@ message HeaderEntry {
     EntryType entry_type = 3;
     double numeric_value = 4;
     string comment = 5;
+}
+
+message ImageAxis {
+    AxisKind kind = 1;
+    // As in the file, such as "RA---SIN"
+    string type = 2;
+    string unit = 3;
+    sfixed32 length = 4;
+    // The first pixel is 0. Left out if the file has none
+    optional double reference_pixel = 5;
+    optional double reference_value = 6;
+}
+
+// What the frontend needs to know about an image. The header entries are only for display
+message ImageDescription {
+    // In the order of the file
+    repeated ImageAxis axes = 1;
+    string unit = 2;
+    // Of the pixels in the file, such as "float32"
+    string data_type = 3;
+    bool is_complex = 4;
+    string extension_name = 5;
+    // In the order of the file. POLARIZATION_TYPE_NONE keeps the place of a type without a name
+    repeated PolarizationType stokes_types = 6;
+    // In Hz
+    optional double rest_freq = 7;
+    // Such as "LSRK"
+    string spectral_system = 8;
+    bool is_spectral_axis_linear = 9;
+    // UTC
+    optional double observation_mjd = 10;
+    sfixed32 bytes_per_pixel = 11;
+    // The place of the telescope is known, so TOPO is possible
+    bool has_observer_position = 12;
 }
 
 message AxesNumbers {
@@ -237,6 +272,8 @@ message ColumnData {
     repeated string string_data = 2;
     // binary data will get converted to a TypedArray
     bytes binary_data = 3;
+    // One bit for each row of this message, the lowest first. Empty if no value is missing
+    bytes missing_bits = 1000;
 }
 
 message FilterConfig {

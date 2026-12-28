@@ -1,0 +1,60 @@
+syntax = "proto3";
+package CARTA;
+
+import "defs.proto";
+import "enums.proto";
+import "outcome.proto";
+
+// A region in the pixels of an image. The center of the first pixel is at 0
+message RegionShape {
+    RegionType region_type = 1;
+    // Rectangle: the center, then the width and height. Ellipse: the center, then the radii along y and along x.
+    // Lines and polygons: all points
+    repeated DoublePoint control_points = 2;
+    // Counterclockwise
+    double rotation_degrees = 3;
+    // The image whose pixels the points are in, such as another matched image. Left out for the image of the request
+    optional sfixed32 reference_file_id = 4;
+}
+
+message StokesSelection {
+    oneof stokes {
+        // The place in the file, from 0
+        sfixed32 index = 1;
+        // Only those that are calculated, from Ptotal
+        PolarizationType computed = 2;
+    }
+}
+
+message ImagePlane {
+    sfixed32 file_id = 1;
+    sfixed32 channel = 2;
+    StokesSelection stokes = 3;
+}
+
+// What a calculation over channels reads
+message ImageSelection {
+    sfixed32 file_id = 1;
+    // Both ends are included. Left out for all channels
+    IntBounds channels = 2;
+    StokesSelection stokes = 3;
+    // Left out for the whole image
+    RegionShape region = 4;
+}
+
+message TileCompression {
+    CompressionType type = 1;
+    float quality = 2;
+}
+
+// Where a message belongs in a result that comes in parts: the contours of one level, or the vectors
+message PartOfResult {
+    ImagePlane plane = 1;
+    // 0 starts anew: the frontend removes what it has
+    sfixed32 part = 2;
+    bool is_last = 3;
+    // After a failure, the frontend removes the parts that it has
+    Outcome outcome = 4;
+    // 0 outside of an animation
+    fixed32 frame_id = 5;
+}

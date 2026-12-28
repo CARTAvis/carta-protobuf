@@ -3,6 +3,8 @@ package CARTA;
 
 import "defs.proto";
 import "tiles.proto";
+import "outcome.proto";
+import "selection.proto";
 
 // START_ANIMATION:
 // Starts an animation, as defined by the start, stop and step definitions.
@@ -30,6 +32,9 @@ message StartAnimation {
     map<sfixed32, MatchedFrameList> matched_frames = 10;
     // Required stokes frames with respect to stokes types
     repeated sfixed32 stokes_indices = 11;
+    // Replace `required_tiles`
+    repeated sfixed32 visible_tiles = 1000;
+    TileCompression compression = 1001;
 }
 
 // START_ANIMATION_ACK
@@ -41,6 +46,7 @@ message StartAnimationAck {
     string message = 2;
     // The animation ID of the new animation
     sfixed32 animation_id = 3;
+    Outcome outcome = 1000;
 }
 
 // ANIMATION_FLOW_CONTROL

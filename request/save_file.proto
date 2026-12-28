@@ -2,6 +2,8 @@ syntax = "proto3";
 package CARTA;
 
 import "enums.proto";
+import "outcome.proto";
+import "selection.proto";
 
 message SaveFile {
     sfixed32 file_id = 1;
@@ -19,6 +21,8 @@ message SaveFile {
     double rest_freq = 9;
     // Overwrite existing image
     bool overwrite = 10;
+    // Replaces `region_id`. Left out for the whole image
+    RegionShape region = 1000;
 }
 
 message SaveFileAck {
@@ -27,4 +31,5 @@ message SaveFileAck {
     string message = 3;
     // Request for overwrite confirmation
     bool overwrite_confirmation_required = 4;
+    Outcome outcome = 1000;
 }

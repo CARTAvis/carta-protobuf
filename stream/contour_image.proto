@@ -2,6 +2,7 @@ syntax = "proto3";
 package CARTA;
 
 import "defs.proto";
+import "selection.proto";
 
 // CONTOUR_IMAGE_DATA:
 // Data for an image rendered in contour mode.
@@ -30,4 +31,6 @@ message ContourSet {
     bytes raw_coordinates = 3;
     bytes raw_start_indices = 4;
     int32 uncompressed_coordinates_size = 5;
+    // Replaces `progress` of the message
+    PartOfResult part = 1000;
 }

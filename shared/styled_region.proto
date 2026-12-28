@@ -1,0 +1,10 @@
+syntax = "proto3";
+package CARTA;
+
+import "defs.proto";
+import "selection.proto";
+
+message StyledRegion {
+    RegionShape shape = 1;
+    RegionStyle style = 2;
+}

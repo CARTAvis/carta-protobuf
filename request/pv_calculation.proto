@@ -1,0 +1,53 @@
+syntax = "proto3";
+package CARTA;
+
+import "defs.proto";
+import "enums.proto";
+import "open_file.proto";
+import "outcome.proto";
+import "region_analysis_data.proto";
+import "selection.proto";
+
+message PvCalculation {
+    // `region` is the line or polyline
+    ImageSelection selection = 1;
+    sfixed32 width = 2;
+    bool reverse = 3;
+    bool keep = 4;
+    sfixed32 output_file_id = 5;
+}
+
+message PvCalculationAck {
+    Outcome outcome = 1;
+    OpenFileAck image = 2;
+}
+
+message PvPreviewRequest {
+    // Chosen by the frontend, one for each window. A new request with the same ID replaces the earlier one
+    sfixed32 preview_id = 1;
+    // The small cube. It is made again only if this or the rebinning changes
+    ImageSelection cube = 2;
+    sfixed32 rebin_xy = 3;
+    sfixed32 rebin_z = 4;
+    RegionShape line = 5;
+    sfixed32 width = 6;
+    bool reverse = 7;
+    // The user still moves the line: less quality, and no histogram
+    bool is_draft = 8;
+    CompressionType compression_type = 9;
+    float compression_quality = 10;
+}
+
+// The answer to each PvPreviewRequest that was not replaced, also after a failure
+message PvPreviewImage {
+    sfixed32 preview_id = 1;
+    Outcome outcome = 2;
+    FileInfoExtended image_info = 3;
+    // The whole image as one tile
+    TileData pixels = 4;
+    // The frontend must also take NONE
+    CompressionType compression_type = 5;
+    float compression_quality = 6;
+    // Left out in a draft
+    LargeHistogram histogram = 7;
+}

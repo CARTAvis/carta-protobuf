@@ -2,6 +2,7 @@ syntax = "proto3";
 package CARTA;
 
 import "open_file.proto";
+import "outcome.proto";
 
 message RemoteFileRequest {
   // File ID
@@ -38,4 +39,5 @@ message RemoteFileResponse {
   string message = 2;
   // Opened file information
   OpenFileAck open_file_ack = 3;
+    Outcome outcome = 1000;
 }

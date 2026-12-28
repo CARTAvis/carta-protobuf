@@ -1,0 +1,11 @@
+syntax = "proto3";
+package CARTA;
+
+// The header has the ID of the request
+message RequestProgress {
+    // From 0 to 1
+    float progress = 1;
+    // Only for file lists
+    sfixed32 checked_count = 2;
+    sfixed32 total_count = 3;
+}

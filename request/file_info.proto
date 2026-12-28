@@ -2,6 +2,7 @@ syntax = "proto3";
 package CARTA;
 
 import "defs.proto";
+import "outcome.proto";
 
 // FILE_INFO_REQUEST:
 // Requests the file info for a specific file.
@@ -29,4 +30,5 @@ message FileInfoResponse {
     FileInfo file_info = 3;
     // Extended file info (WCS, header info)
     map<string, FileInfoExtended> file_info_extended = 4;
+    Outcome outcome = 1000;
 }

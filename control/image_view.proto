@@ -1,0 +1,51 @@
+syntax = "proto3";
+package CARTA;
+
+import "defs.proto";
+import "outcome.proto";
+import "selection.proto";
+
+message SetImageView {
+    sfixed32 file_id = 1;
+    // Left out if only the view changes, and always while an animation plays
+    ImagePlane new_plane = 2;
+    // Tiles that the frontend does not have and has not asked for, the most important first
+    repeated sfixed32 new_tiles = 3;
+    // All tiles in view
+    repeated sfixed32 visible_tiles = 4;
+    TileCompression compression = 5;
+}
+
+// The channel of the image itself stays as it is
+message SetChannelMapView {
+    sfixed32 file_id = 1;
+    bool is_shown = 2;
+    // Both ends are included, here and in `new_channels`
+    IntBounds visible_channels = 3;
+    // The channels that need `new_tiles`
+    IntBounds new_channels = 4;
+    repeated sfixed32 new_tiles = 5;
+    repeated sfixed32 visible_tiles = 6;
+    TileCompression compression = 7;
+}
+
+message FramePlane {
+    ImagePlane plane = 1;
+    // Why this plane has no pixels
+    Outcome outcome = 2;
+    // How many tiles come. 0 is possible, such as for a hidden matched image or for one that the client has already
+    sfixed32 tile_count = 3;
+}
+
+// Before and after the tiles, contours and vectors of one step. All of them have the same frame ID
+message FrameSync {
+    // Made by the backend, and never used again in the same connection
+    fixed32 frame_id = 1;
+    repeated FramePlane planes = 2;
+    bool is_end = 3;
+}
+
+// Sent for each frame, also for one without tiles, and for one that the frontend did not show
+message FrameReceived {
+    fixed32 frame_id = 1;
+}

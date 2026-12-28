@@ -3,6 +3,7 @@ package CARTA;
 
 import "enums.proto";
 import "defs.proto";
+import "outcome.proto";
 
 message CatalogFilterRequest {
     sfixed32 file_id = 1;
@@ -27,4 +28,5 @@ message CatalogFilterResponse {
     float progress = 7;
     sfixed32 filter_data_size = 8;
     sfixed32 request_end_index = 9;
+    Outcome outcome = 1000;
 }

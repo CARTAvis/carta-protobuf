@@ -1,0 +1,65 @@
+syntax = "proto3";
+package CARTA;
+
+import "defs.proto";
+import "enums.proto";
+import "selection.proto";
+
+message HistogramSettings {
+    // Over all channels, not only those of the plane
+    bool is_cube = 1;
+    // Left out for the usual number
+    optional sfixed32 num_bins = 2;
+    // Left out for the range of the values
+    DoubleBounds bounds = 3;
+}
+
+message SpatialProfileSettings {
+    // "x", "y", or empty for the profile along a line
+    string coordinate = 1;
+    // Both ends are included. Left out for the whole axis
+    IntBounds range = 2;
+    sfixed32 mip = 3;
+    // Of the line, in pixels
+    sfixed32 width = 4;
+}
+
+message PointSettings {
+    // The value of the pixel always comes, also without a profile
+    repeated SpatialProfileSettings profiles = 1;
+}
+
+message SpectrumSettings {
+    // Both ends are included. Left out for all channels
+    IntBounds channels = 1;
+    // The statistics on the screen. Drafts and unfinished spectra have only these
+    repeated StatsType shown_types = 2;
+}
+
+message NoSettings {
+}
+
+// One calculation. A region with statistics, a spectrum and a histogram has three analyses
+message RegionAnalysis {
+    // Chosen by the frontend. A live analysis replaces the earlier live one with the same ID. Not used without `is_live`
+    sfixed32 analysis_id = 1;
+    // The plane, and for spectra only the image and the Stokes
+    ImagePlane plane = 2;
+    // Left out for the whole image
+    RegionShape region = 3;
+    // Calculate again when the image shows another channel, also in an animation. Without it, the analysis answers once
+    bool is_live = 4;
+    // With `is_live`: also follow the Stokes that the image shows
+    bool is_following_stokes = 5;
+    // The user still moves the region
+    bool is_draft = 6;
+    oneof kind {
+        NoSettings statistics = 7;
+        NoSettings quantiles = 8;
+        SpectrumSettings spectrum = 9;
+        SpectrumSettings quantile_spectrum = 10;
+        HistogramSettings histogram = 11;
+        // A point or a line, also the cursor
+        PointSettings point = 12;
+    }
+}

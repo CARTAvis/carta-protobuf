@@ -3,6 +3,7 @@ package CARTA;
 
 import "enums.proto";
 import "open_file.proto";
+import "outcome.proto";
 
 // CONCAT_STOKES_FILES:
 // Requests to concatenate individual stokes images as one and open it.
@@ -34,4 +35,5 @@ message ConcatStokesFilesAck {
     string message = 2;
     // Open file acknowledgement for the concatenate file
     OpenFileAck open_file_ack = 3;
+    Outcome outcome = 1000;
 }
