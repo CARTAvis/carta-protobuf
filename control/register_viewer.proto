@@ -19,7 +19,9 @@ message RegisterViewer {
 
 // REGISTER_VIEWER_ACK
 // Acknowledgement response for REGISTER_VIEWER.
-// Informs the frontend whether the session was correctly.
+// Informs the frontend whether the session was registered.
+// A server with another ICD version also sends this message, with ``success`` false. So the fields 1 to 3
+// must keep their numbers and types in all ICD versions.
 message RegisterViewerAck {
     // Unique session ID
     fixed32 session_id = 1;
@@ -31,12 +33,12 @@ message RegisterViewerAck {
     SessionType session_type = 4;
     // Optional feature bitflag specifying server-side feature set
     fixed32 server_feature_flags = 5;
-    // Map of user preferences retrieved from the server database.
-    // If this is empty and the server does not have the USER_PREFERENCES feature flag set,
-    // then the user preferences are read from localStorage instead.
-    map<string, string> user_preferences = 6;
-    // Map of user layouts retrieved from the server database
-    map<string, string> user_layouts = 7;
+    // The user preferences and layouts of earlier versions
+    reserved 6, 7;
     // Map of server-generated platform information strings
     map<string, string> platform_strings = 8;
+    // Name of the server for the user
+    string server_name = 1000;
+    // Version of the server, such as "7.0.0"
+    string server_version = 1001;
 }

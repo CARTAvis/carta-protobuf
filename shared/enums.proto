@@ -194,8 +194,7 @@ enum ServerFeatureFlags {
     NVENC_COMPRESSION = 4;
     // Disables write requests, including saving files, exporting regions, and writing preferences and layouts files.
     READ_ONLY = 8;
-    USER_PREFERENCES = 16;
-    USER_LAYOUTS = 32;
+    reserved 16, 32;
     SCRIPTING = 64;
 }
 

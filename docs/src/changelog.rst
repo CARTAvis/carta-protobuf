@@ -10,6 +10,21 @@ Versioning information
 
 Some legacy changelog entries may not follow this approach. Only changes to the protocol buffer source files should be recorded here; changes only to this documentation do not require a version bump.
 
+CARTA version 7
+~~~~~~~~~~~~~~~
+
+.. list-table::
+   :widths: 15 15 70
+   :header-rows: 1
+   :class: changelog
+
+   * - Version
+     - Date
+     - Description
+   * - ``100.0.0``
+     - 28/12/26
+     - Added ``server_name`` and ``server_version`` to :carta:ref:`RegisterViewerAck` message, and ``ast_frame_set`` with the world coordinates as AST text to :carta:ref:`FileInfoExtended` message. New fields have numbers from 1000. Removed ``user_preferences`` and ``user_layouts`` from :carta:ref:`RegisterViewerAck` message, and ``USER_PREFERENCES`` and ``USER_LAYOUTS`` from :carta:ref:`ServerFeatureFlags` enum.
+
 CARTA version 6
 ~~~~~~~~~~~~~~~
 
@@ -21,9 +36,6 @@ CARTA version 6
    * - Version
      - Date
      - Description
-   * - ``dev-rust``
-     - 28/12/26
-     - Added ``ast_frame_set`` to :carta:ref:`FileInfoExtended` message, with the world coordinates as AST text. New fields on this branch have numbers from 1000.
    * - ``30.2.0``
      - 08/12/25
      - Added ``vector_overlay_settings`` to :carta:ref:`ImageProperties` message to update vector overlay after session resume.
