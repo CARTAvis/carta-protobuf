@@ -31,13 +31,16 @@ message SetChannelMapView {
 
 message FramePlane {
     ImagePlane plane = 1;
-    // Why this plane has no pixels
+    // Only at the end of the frame. A plane that failed has no tiles and no histogram, and this says why.
+    // ERROR_CANCELLED: the frame was dropped before it was complete
     Outcome outcome = 2;
-    // How many tiles come. 0 is possible, such as for a hidden matched image or for one that the client has already
+    // How many tiles were asked for. 0 is possible, such as for a hidden matched image or for one that the client has already
     sfixed32 tile_count = 3;
 }
 
-// Before and after the tiles, contours and vectors of one step. All of them have the same frame ID
+// Before and after the tiles, histograms, contours and vectors of one step. All of them have the same frame ID. Each start has
+// an end, also if the frame was dropped, unless its image was closed. The header has the ID of the request that asked for the
+// frame: the image view, the channel map view, or the start of the animation
 message FrameSync {
     // Made by the backend, and never used again in the same connection
     fixed32 frame_id = 1;
@@ -45,7 +48,8 @@ message FrameSync {
     bool is_end = 3;
 }
 
-// Sent for each frame, also for one without tiles, and for one that the frontend did not show
+// Sent when the frontend is done with a frame of an animation or of a channel map, also with one that has no tiles or that it
+// did not show. It also confirms the earlier frames of the same request
 message FrameReceived {
     fixed32 frame_id = 1;
 }

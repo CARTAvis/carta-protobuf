@@ -1,0 +1,12 @@
+syntax = "proto3";
+package CARTA;
+
+import "region_analysis_data.proto";
+import "selection.proto";
+
+// The histogram that a shown plane is drawn with. It comes with the frame, and nobody asks for it
+message PlaneHistogram {
+    fixed32 frame_id = 1;
+    ImagePlane plane = 2;
+    LargeHistogram histogram = 3;
+}

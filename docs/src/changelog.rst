@@ -25,7 +25,7 @@ CARTA version 7
      - 28/12/26
      - Added ``server_name`` and ``server_version`` to :carta:ref:`RegisterViewerAck` message, and ``ast_frame_set`` with the world coordinates as AST text to :carta:ref:`FileInfoExtended` message. New fields have numbers from 1000. Removed ``user_preferences`` and ``user_layouts`` from :carta:ref:`RegisterViewerAck` message, and ``USER_PREFERENCES`` and ``USER_LAYOUTS`` from :carta:ref:`ServerFeatureFlags` enum.
 
-       Added the messages that replace others step by step: :carta:ref:`CancelRequest`, :carta:ref:`RequestProgress`, :carta:ref:`MomentCalculation`, :carta:ref:`PvCalculation`, :carta:ref:`PvPreviewRequest`, :carta:ref:`FittingCalculation`, :carta:ref:`RegionAnalysis`, :carta:ref:`SetImageView`, :carta:ref:`SetChannelMapView`, :carta:ref:`FrameSync`, :carta:ref:`FrameReceived` and their answers. Added ``outcome`` to the answers that stay, and ``description`` to :carta:ref:`FileInfoExtended` message. The replaced messages and fields are removed when neither side uses them any more.
+       Added the messages that replace others step by step: :carta:ref:`CancelRequest`, :carta:ref:`RequestProgress`, :carta:ref:`MomentCalculation`, :carta:ref:`PvCalculation`, :carta:ref:`PvPreviewRequest`, :carta:ref:`FittingCalculation`, :carta:ref:`RegionAnalysis`, :carta:ref:`SetImageView`, :carta:ref:`SetChannelMapView`, :carta:ref:`FrameSync`, :carta:ref:`FrameReceived`, :carta:ref:`PlaneHistogram` and their answers. Added ``outcome`` to the answers that stay, and ``description`` to :carta:ref:`FileInfoExtended` message. The replaced messages and fields are removed when neither side uses them any more.
 
 CARTA version 6
 ~~~~~~~~~~~~~~~

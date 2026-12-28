@@ -99,6 +99,7 @@ enum EventType {
     SET_CHANNEL_MAP_VIEW = 1013;
     FRAME_SYNC = 1014;
     FRAME_RECEIVED = 1015;
+    PLANE_HISTOGRAM = 1016;
 }
 
 enum SessionType {
