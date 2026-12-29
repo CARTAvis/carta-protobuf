@@ -24,7 +24,8 @@ message SaveFile {
     bool overwrite = 10;
     // Saves the pixels that a mask of the image hides, too. Without it, they are NaN, and the header says which mask it was
     bool is_mask_ignored = 11;
-    // The places to save on the axes that are neither shown nor stepped through, such as time. An axis that is left out is saved whole
+    // The places to save on the axes that are neither shown nor stepped through, such as time. An axis that is left out is saved whole.
+    // The axes of the new file have the order of the image file, whatever they are used for
     repeated AxisRange axis_ranges = 12;
     // Left out for the whole image
     RegionShape region = 1000;

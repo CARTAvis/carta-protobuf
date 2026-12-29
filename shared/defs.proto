@@ -82,9 +82,12 @@ message AxisRange {
     sfixed32 axis = 1;
     // The first and the last place, from 0. Both are included
     IntBounds bounds = 2;
+    // Every nth place. 0 and 1 are all of them
+    sfixed32 stride = 3;
 }
 
-// What each axis of the file is used for, by its place in the file from 0. The first pixel of all others is used if they have no position
+// What each axis of the file is used for, by its place in the file from 0. The first pixel of all others is used if they have no position.
+// It is an error if an axis has two uses, or a position beside its use
 message ImageAxesSelection {
     // The two shown axes. x can be behind y in the file
     sfixed32 x = 1;
@@ -105,10 +108,12 @@ message ImageAxis {
     // The first pixel is 0. Left out if the file has none
     optional double reference_pixel = 5;
     optional double reference_value = 6;
-    // The value of each pixel in `unit`, if the axis has values. Only for an axis that is neither a longitude, a latitude, a spectral nor a Stokes axis
+    // The value of each pixel in `unit`, if the steps between the pixels are not even. Not for the axes of the sky, spectral and Stokes axes
     repeated double values = 7;
-    // For a time axis: the time of each pixel as MJD in UTC. Empty if the file does not say when its times begin
-    repeated double mjd = 8;
+    // For a time axis: the time at the value 0, as MJD in UTC. `unit` is a unit of time then. Left out if the file does not say it
+    optional double zero_mjd = 8;
+    // From one pixel to the next, in `unit`. Left out if the steps are not even, or if the file has none
+    optional double increment = 9;
 }
 
 // What the frontend needs to know about an image. The header entries are only for display
