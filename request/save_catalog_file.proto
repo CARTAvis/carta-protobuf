@@ -1,0 +1,23 @@
+syntax = "proto3";
+package CARTA;
+
+import "enums.proto";
+import "outcome.proto";
+
+// Writes a catalog that the frontend holds, such as the result of an online query or a table of a script, to a new file on the server
+message SaveCatalogFile {
+    // Relative to the top-level folder
+    string directory = 1;
+    // Without a folder. It ends in .vot or .xml
+    string name = 2;
+    // Only VOTable
+    CatalogFileType type = 3;
+    // The whole file. The frontend writes it, so that a download and a file on the server are the same
+    bytes contents = 4;
+    // Replaces an existing file. Without it, the answer for an existing file has the code ERROR_FILE_EXISTS
+    bool overwrite = 5;
+}
+
+message SaveCatalogFileAck {
+    Outcome outcome = 1;
+}

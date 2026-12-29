@@ -66,6 +66,8 @@ enum EventType {
     FRAME_SYNC = 1014;
     FRAME_RECEIVED = 1015;
     PLANE_HISTOGRAM = 1016;
+    SAVE_CATALOG_FILE = 1017;
+    SAVE_CATALOG_FILE_ACK = 1018;
 }
 
 enum SessionType {
