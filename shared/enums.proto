@@ -87,6 +87,10 @@ enum FileType {
     HDF5 = 4;
     MIRIAD = 5;
     UNKNOWN = 6;
+    // A Zarr image, such as one of the XRADIO schema
+    ZARR = 7;
+    // An ASDF file, such as an image of the Roman telescope
+    ASDF = 8;
 }
 
 enum RenderMode {
