@@ -34,7 +34,3 @@ message FileListResponse {
     bool cancel = 7;
     Outcome outcome = 1000;
 }
-
-message StopFileList {
-    FileListType file_list_type = 1;
-}

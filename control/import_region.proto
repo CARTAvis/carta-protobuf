@@ -1,7 +1,6 @@
 syntax = "proto3";
 package CARTA;
 
-import "defs.proto";
 import "enums.proto";
 import "outcome.proto";
 import "styled_region.proto";
@@ -25,15 +24,11 @@ message ImportRegion {
 // IMPORT_REGION_ACK
 // Response for IMPORT_REGION. Also supplies region properties
 message ImportRegionAck {
+    reserved 3, 4;
     // Defines whether IMPORT_REGION was successful
     bool success = 1;
     // Error message (if applicable)
     string message = 2;
-    // Map region id to parameters
-    map<sfixed32, RegionInfo> regions = 3;
-    // Map region id to style parameters
-    map<sfixed32, RegionStyle> region_styles = 4;
     Outcome outcome = 1000;
-    // Replaces `regions` and `region_styles`
     repeated StyledRegion styled_regions = 1001;
 }

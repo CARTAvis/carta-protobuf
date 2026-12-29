@@ -1,0 +1,7 @@
+syntax = "proto3";
+package CARTA;
+
+message ClosePvPreview {
+    // Close the PV preview for the preview viewer id
+    sfixed32 preview_id = 1;
+}

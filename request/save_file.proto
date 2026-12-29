@@ -6,12 +6,12 @@ import "outcome.proto";
 import "selection.proto";
 
 message SaveFile {
+    reserved 5;
     sfixed32 file_id = 1;
     string output_file_directory = 2;
     string output_file_name = 3;
     // The format of a new image file
     FileType output_file_type = 4;
-    sfixed32 region_id = 5;
     // Set image channels: [start, end, stride]
     repeated sfixed32 channels = 6;
     // Set image stokes: [start, end, stride]
@@ -21,7 +21,7 @@ message SaveFile {
     double rest_freq = 9;
     // Overwrite existing image
     bool overwrite = 10;
-    // Replaces `region_id`. Left out for the whole image
+    // Left out for the whole image
     RegionShape region = 1000;
 }
 

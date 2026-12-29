@@ -1,7 +1,6 @@
 syntax = "proto3";
 package CARTA;
 
-import "defs.proto";
 import "enums.proto";
 import "outcome.proto";
 import "styled_region.proto";
@@ -11,21 +10,19 @@ import "styled_region.proto";
 // If directory and file are blank, return file contents for export on client.
 // Backend responds with  EXPORT_REGION_ACK
 message ExportRegion {
+    reserved 4;
     // Required file type
     FileType type = 1;
     // Required coordinate type pixel/world
     CoordinateType coord_type = 2;
     // File id for the coordinate system to use
     sfixed32 file_id = 3;
-    // Region ids and style params to export
-    map<sfixed32, RegionStyle> region_styles = 4;
     // Optional directory name of server file
     string directory = 5;
     // Optional file name of server file
     string file = 6;
     // Optional overwrite existing file
     bool overwrite = 7;
-    // Replaces `region_styles`
     repeated StyledRegion styled_regions = 1000;
 }
 

@@ -2,7 +2,6 @@ syntax = "proto3";
 package CARTA;
 
 import "defs.proto";
-import "tiles.proto";
 import "outcome.proto";
 import "selection.proto";
 
@@ -10,6 +9,7 @@ import "selection.proto";
 // Starts an animation, as defined by the start, stop and step definitions.
 // Backend responds with START_ANIMATION_ACK
 message StartAnimation {
+    reserved 9;
     // Which file slot the animation describes.
     sfixed32 file_id = 1;
     // The lower bound of the animation when looping.
@@ -27,12 +27,10 @@ message StartAnimation {
     bool looping = 7;
     // Whether to reverse the animation direction when endFrame is reached.
     bool reverse = 8;
-    // Required tiles when changing channels
-    AddRequiredTiles required_tiles = 9;
     map<sfixed32, MatchedFrameList> matched_frames = 10;
     // Required stokes frames with respect to stokes types
     repeated sfixed32 stokes_indices = 11;
-    // Replace `required_tiles`
+    // In encoded coordinates
     repeated sfixed32 visible_tiles = 1000;
     TileCompression compression = 1001;
 }
@@ -47,18 +45,6 @@ message StartAnimationAck {
     // The animation ID of the new animation
     sfixed32 animation_id = 3;
     Outcome outcome = 1000;
-}
-
-// ANIMATION_FLOW_CONTROL
-// Used for informing the backend of which frames have been received
-message AnimationFlowControl {
-    sfixed32 file_id = 1;
-    // The latest flow control frame received
-    AnimationFrame received_frame = 2;
-    // The animation ID that the flow control message belongs to
-    sfixed32 animation_id = 3;
-    // Timestamp at which the frame was received
-    sfixed64 timestamp = 4;
 }
 
 // STOP_ANIMATION
