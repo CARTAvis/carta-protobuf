@@ -7,7 +7,7 @@ Messages are encoded using the Protocol Buffers message format, which encodes in
 
 -  16-bit unsigned integer, used to identify the message type, specified by :carta:ref:`EventType`
 -  16-bit unsigned integer, used to determine the ICD version
--  32-bit unsigned integer, used to uniquely identify requests and corresponding responses. In the case of messages with no corresponding request, such as data stream messages, this integer will be ignored.
+-  32-bit unsigned integer, used to uniquely identify requests. An answer, a progress message or a result has the ID of the request that it belongs to. The ID is 0 in messages that belong to no request.
 
 Using an 8-byte header prevents byte alignment issues from cropping up. End points decode the message by splitting it into two sections: the 8-byte identifier header and the payload. The identifier header is used to determine which Protocol Buffer definition should be used to decode the payload, and which request corresponds to which response. The ICD version integer (shown at the top of this document) should match the major version of this document (also shown at the top of this document). Any changes to the protocol buffer definitions that would render older backend or frontend implementations incompatible should result in incrementing the ICD version number, and a corresponding change to this document’s version number.
 

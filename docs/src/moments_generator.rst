@@ -21,7 +21,7 @@ CARTA should provide the following kinds of moments (sensible name in bold) as s
 -  moments = 10 - **minimum value of the spectrum**
 -  moments = 11 - **coordinate of the minimum value of the spectrum**
 
-The newly generated moment images (multiple moments can be generated at the same time) should be loaded and appended (and match spatially) in CARTA. The new file IDs are incremented from the last opened image. CARTA should also support the capability to export the images as files in the following formats:
+The newly generated moment images (multiple moments can be generated at the same time) should be loaded and appended (and match spatially) in CARTA. The frontend chooses the file IDs of the new images. CARTA should also support the capability to export the images as files in the following formats:
 
 -  CASA image format
 -  FITS image format
@@ -44,96 +44,69 @@ These text fields (except Stokes) are linked to the selection via the cursor dir
 
 As image cubes might be extremely large, the moment generator in CARTA should support an accurate progress bar (CASA provides "multiple" 0-100% progress bars which is misleading and does not provide useful information) and most importantly, the ability of cancellation.
 
-Sequence diagrams for setting image moments and stopping moments calculation are shown below:
+The frontend sends :carta:ref:`MOMENT_CALCULATION` with the image, the range of channels, the Stokes parameter, the shape of the region, and a file ID for each moment. The answer says for each moment whether it could be made, so one that fails does not take the others with it.
 
 .. uml::
-    
-    title Set image moments
-    
+
+    skinparam style strictuml
+    hide footbox
+    title Generate moment images
+
     actor User
-    
-    box "Client-side" #LightGrey
+    box "Client-side" #EDEDED
     participant Frontend
     end box
-    
-    box "Server-side" #LightBlue
+
+    box "Server-side" #lightblue
     participant Backend
     end box
-    
-    group Moments calculation
-    
-    User -> Frontend: Set image moments
+    User -> Frontend : Requests moment images
     activate Frontend
-    
-    Frontend -> Backend: MOMENT_REQUEST
+    Frontend -> Backend : MOMENT_CALCULATION
     activate Backend
-    
-    Backend --> Frontend: MOMENT_PROGRESS
-    
-    Frontend --> User: Update progress bar
-    
-    Backend -> Backend: OPEN_FILE
-    
-    Backend --> Frontend: OPEN_FILE_ACK
-    
-    Backend --> Frontend: REGION_HISTOGRAM_DATA
-    
-    Backend --> Frontend: MOMENT_RESPONSE
-    deactivate Backend
-    
+    loop
+        Frontend <-- Backend : REQUEST_PROGRESS
+        User <-- Frontend : Updates progress bar
     end
-    
-    group Image view(s)
-    
-    Frontend -> Backend: SET_IMAGE_CHANNELS
-    activate Backend
-    
-    Backend --> Frontend: RASTER_TILE_DATA
+    Frontend <-- Backend : MOMENT_CALCULATION_ACK
     deactivate Backend
-    
-    Frontend --> User: Display image(s)
+    loop For each new image
+        Frontend -> Backend : SET_IMAGE_VIEW
+        activate Backend
+        Frontend <-- Backend : FRAME_SYNC (start)
+        Frontend <-- Backend : RASTER_TILE_DATA
+        Frontend <-- Backend : PLANE_HISTOGRAM
+        Frontend <-- Backend : FRAME_SYNC (end)
+        deactivate Backend
+    end
+    User <-- Frontend : Displays images
     deactivate Frontend
-    
-    end
-    
 
 .. uml::
-    
-    title Stop image moments calculation
-    
+
+    skinparam style strictuml
+    hide footbox
+    title Cancel the generation of moment images
+
     actor User
-    
-    box "Client-side" #LightGrey
+    box "Client-side" #EDEDED
     participant Frontend
     end box
-    
-    box "Server-side" #LightBlue
+
+    box "Server-side" #lightblue
     participant Backend
     end box
-    
-    group Moments calculation
-    
-    User -> Frontend: Set image moments
+    User -> Frontend : Requests moment images
     activate Frontend
-    
-    Frontend -> Backend: MOMENT_REQUEST
+    Frontend -> Backend : MOMENT_CALCULATION
     activate Backend
-    
-    Backend --> Frontend: MOMENT_PROGRESS
-    
-    Frontend --> User: Update progress bar
-    
-    User -> Frontend: Cancel image moments
-    
-    Frontend -> Backend: STOP_MOMENT_CALC
-    
-    Backend -> Backend: Interrupt calculation
-    
-    Backend --> Frontend: MOMENT_RESPONSE
+    Frontend <-- Backend : REQUEST_PROGRESS
+    User <-- Frontend : Updates progress bar
+    User -> Frontend : Cancels
+    Frontend -> Backend : CANCEL_REQUEST
+    Backend -> Backend : Stops calculation
+    Frontend <-- Backend : MOMENT_CALCULATION_ACK\n(ERROR_CANCELLED)
     deactivate Backend
-    
     deactivate Frontend
-    
-    end
-    
 
+PV images work in the same way, with :carta:ref:`PV_CALCULATION` and :carta:ref:`PV_CALCULATION_ACK`. For a PV preview, the frontend sends a :carta:ref:`PV_PREVIEW_REQUEST` each time the line or a setting changes. A new request with the same ``preview_id`` replaces the earlier one, and the backend answers each request that was not replaced with :carta:ref:`PV_PREVIEW_IMAGE`. :carta:ref:`CLOSE_PV_PREVIEW` ends the preview.

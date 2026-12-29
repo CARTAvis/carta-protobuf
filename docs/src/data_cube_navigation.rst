@@ -3,7 +3,7 @@
 Data cube navigation
 --------------------
 
-The frontend can change the displayed channel and Stokes parameter by issuing the :carta:ref:`SET_IMAGE_CHANNELS` command. When an image is opened, the frontend will send a :carta:ref:`SET_IMAGE_CHANNELS` with the first channel and Stokes parameter. The frontend subscribes to all :carta:ref:`RASTER_TILE_DATA` messages.
+The frontend sends :carta:ref:`SET_IMAGE_VIEW` to show another channel or Stokes parameter, or another part of an image. It also sends this message after an image is opened, with the first channel and Stokes parameter. The backend answers with :carta:ref:`RASTER_TILE_DATA` messages.
 
 Tiled rendering splits the image into individual square tiles (defaulting to 256 pixels in width), and renders the image progressively as tiles arrive from the backend. This is more efficient when exploring a large image, as it reuses data when panning and zooming around the image. Images are downsampled by a power of 2.
 
@@ -31,9 +31,10 @@ Encoding and decoding is a simple and lightweight process using some bit shiftin
 
 ``(x, y, layer) => (layer << 24) | (y << 12) | x;``
 
-When a user zooms or pans, the frontend sends the :carta:ref:`ADD_REQUIRED_TILES` command to the backend. The frontend may debounce, throttle or delay sending tiles to the backend, in order to optimise delivery and avoid sending stale tiles. The order of the list of tiles supplied to :carta:ref:`ADD_REQUIRED_TILES` determines the order in which the backend delivers tiles. If subsequent :carta:ref:`ADD_REQUIRED_TILES` messages arrive while the backend is still delivering tiles, the most recent tile list is prioritised.
+When a user zooms or pans, the frontend sends :carta:ref:`SET_IMAGE_VIEW` without ``new_plane``. The message has two lists of tiles:
 
-Another route for optimisation available to the frontend is :carta:ref:`REMOVE_REQUIRED_TILES`, which allows the frontend to explicitly indicate that certain tiles are no longer required. If any of these tiles are yet to be delivered to the frontend, the backend can optimise tile delivery by removing them from the queue of titles to be delivered.
+-  ``new_tiles`` are the tiles that the frontend does not have and has not asked for. The backend delivers them in the order of the list, so the most important tiles come first.
+-  ``visible_tiles`` are all tiles in view. The backend can leave out tiles of earlier messages that are not in view any more.
 
 Tile data is delivered by the backend using the :carta:ref:`RASTER_TILE_DATA` stream. This allows the backend to send one or more raster tiles with the same compression format and quality to the frontend. Each time a tile is delivered to the frontend, the image is re-rendered.
 
@@ -53,7 +54,7 @@ Tile data is delivered by the backend using the :carta:ref:`RASTER_TILE_DATA` st
     end box
     User -> Frontend: Pans or zooms image
     activate Frontend
-    Frontend -> Backend : ADD_REQUIRED_TILES
+    Frontend -> Backend : SET_IMAGE_VIEW
     activate Backend
     Frontend <-- Backend : RASTER_TILE_DATA
     User <-- Frontend: Displays updated image
@@ -70,106 +71,90 @@ Tile data is delivered by the backend using the :carta:ref:`RASTER_TILE_DATA` st
 Channel navigation
 ~~~~~~~~~~~~~~~~~~
 
-When changing channels via a :carta:ref:`SET_IMAGE_CHANNELS` message, the frontend includes an initial list of required tiles. These tiles are then delivered individually by the backend. Unlike the case when zooming and panning, the frontend will wait for all required tiles to be delivered before displaying an image when switching channels. When receiving a :carta:ref:`SET_IMAGE_CHANNELS` message, the backend will also send the new channel histogram via the :carta:ref:`REGION_HISTOGRAM_DATA` stream.
+To change the channel or the Stokes parameter, the frontend sends :carta:ref:`SET_IMAGE_VIEW` with ``new_plane`` and the tiles that it needs. The backend answers with a frame: all data of the new plane, between two :carta:ref:`FRAME_SYNC` messages. The data are the tiles, the histogram that the image is drawn with (:carta:ref:`PLANE_HISTOGRAM`), and the contours and vectors if these are set. All of them have the same ``frame_id``.
 
-In general, one image view command will correspond to a subsequent image data stream message. However, changing the image channel will result in a subsequent image data stream message, as well as any relevant updated statistics, histograms or profile data.
+Unlike when zooming and panning, the frontend waits for the end of the frame before it shows the new plane. The end says for each plane whether it failed or was dropped. The live analyses of the image are calculated again after the plane changes, see :ref:`region-selection-and-statistics`.
 
 .. uml::
-    
+
     skinparam style strictuml
     hide footbox
     title Altering image channel
-    
+
     actor User
-    box "Client-side" #EDEDED	
-            participant Frontend
+    box "Client-side" #EDEDED
+    participant Frontend
     end box
-    
+
     box "Server-side" #lightblue
-    	participant Backend
+    participant Backend
     end box
-    User -> Frontend: Changes channel\nor Stokes
+    User -> Frontend : Changes channel\nor Stokes
     activate Frontend
-    Frontend -> Backend : SET_IMAGE_CHANNELS
+    Frontend -> Backend : SET_IMAGE_VIEW\n(with new_plane)
     activate Backend
-    Backend -> Backend: Calculates which\nanalytics need\nupdates
-    Backend -> Backend: Calculates\nchannel histogram
-    Frontend <-- Backend : REGION_HISTOGRAM_DATA
+    Frontend <-- Backend : FRAME_SYNC (start)
     Frontend <-- Backend : RASTER_TILE_DATA
     Frontend <-- Backend : RASTER_TILE_DATA
-    Frontend <-- Backend : RASTER_TILE_DATA
-    User <-- Frontend: Displays updated\nimage
-    Backend -> Backend: Calculates\nremaining analytics
-    Frontend <-- Backend : SPATIAL_PROFILE_DATA
+    Frontend <-- Backend : PLANE_HISTOGRAM
+    Frontend <-- Backend : FRAME_SYNC (end)
+    User <-- Frontend : Displays updated\nimage
+    Backend -> Backend : Calculates\nlive analyses
+    Frontend <-- Backend : REGION_ANALYSIS_DATA
     deactivate Backend
-    User <-- Frontend: Displays updated\nplots
+    User <-- Frontend : Displays updated\nplots
     deactivate Frontend
-    
+
+.. _Channel map:
+
+Channel map
+~~~~~~~~~~~
+
+A channel map shows several channels of one image. The frontend sends :carta:ref:`SET_CHANNEL_MAP_VIEW` with the channels in view, and with the channels and tiles that it does not have yet. Each channel comes as a frame of its own. The channel of the image itself stays as it is. The frontend confirms the frames with :carta:ref:`FRAME_RECEIVED`, so that the backend does not send more than the frontend can take.
 
 .. _Animation:
 
 Animation
 ~~~~~~~~~
 
-An animation can be played back by issuing the :carta:ref:`START_ANIMATION` command. This command encapsulates all the different animation stepping and bounds parameters, in order to allow the backend to perform frame calculations and deliver image data to the front. After the the :carta:ref:`START_ANIMATION` command has been issued, the backend sends required images and analysis results of the active and spectrally matched images to the frontend at a regular interval. When the user stops an animation, the frontend sends the :carta:ref:`STOP_ANIMATION` command, which includes information on the current image’s channels, so that the backend can be sure that the frontend channel state is the same as that of the backend. If the last sent frame does match the frontend channel state, the backend adjusts channels again. In order to prevent the backend from sending too many animation frames, some basic flow control is provided through :carta:ref:`ANIMATION_FLOW_CONTROL` message. This is sent from the frontend to the backend to indicate the latest frame of the active image received, preventing the backend from queuing up too many frames. The :carta:ref:`START_ANIMATION` command includes an :carta:ref:`ADD_REQUIRED_TILES` sub-message, specifying the required tiles and compression type to be used in the animation. The backend includes an animation ID field in :carta:ref:`START_ANIMATION_ACK` in order to allow the frontend to differentiate between frames of previous animations and the latest animation.
+The frontend starts an animation with :carta:ref:`START_ANIMATION`. This message has the first, the last and the starting frame, the step, the frame rate, the matched images, and the tiles in view. The backend answers with :carta:ref:`START_ANIMATION_ACK`, and then sends a frame for each step at a regular interval. A frame has the data of all images that are shown: tiles, histograms, contours and vectors. The live analyses of the images are updated too. They can leave out channels if they are slower than the animation.
+
+The frontend sends :carta:ref:`FRAME_RECEIVED` when it is done with a frame. This keeps the backend from sending frames faster than the frontend can show them. The message also confirms the earlier frames of the same animation.
+
+If the user zooms or pans during an animation, or if an image comes into view, the frontend sends :carta:ref:`SET_IMAGE_VIEW` without ``new_plane``. The backend uses the new tiles from the next frame on.
+
+To stop, the frontend sends :carta:ref:`STOP_ANIMATION`, and then :carta:ref:`SET_IMAGE_VIEW` with the channel that it shows.
 
 .. uml::
-    
+
     skinparam style strictuml
     hide footbox
     title Animation playback
-    
+
     actor User
     box "Client-side" #EDEDED
-            participant Frontend
+    participant Frontend
     end box
-    
+
     box "Server-side" #lightblue
-    	participant Backend
+    participant Backend
     end box
-    User -> Frontend: Requests animation\nplayback
+    User -> Frontend : Requests animation\nplayback
     activate Frontend
     Frontend -> Backend : START_ANIMATION
     activate Backend
     Frontend <-- Backend : START_ANIMATION_ACK
-    Group For each image
-        Frontend <-- Backend : Required contours, vectors, analytics...
-        alt Visible image
-            Frontend <-- Backend : RASTER_TILE_SYNC
-            Frontend <-- Backend : RASTER_TILE_DATA
-            Frontend <-- Backend : RASTER_TILE_SYNC
-        end
+    loop For each step
+        Frontend <-- Backend : FRAME_SYNC (start)
+        Frontend <-- Backend : Tiles, histograms, contours\nand vectors of the images
+        Frontend <-- Backend : FRAME_SYNC (end)
+        User <-- Frontend : Displays updated images
+        Frontend -> Backend : FRAME_RECEIVED
+        Frontend <-- Backend : REGION_ANALYSIS_DATA
     end
-    Frontend -> Backend: ANIMATION_FLOW_CONTROL (active image)
-    User <-- Frontend: Displays updated image
-    Group For each image
-        Frontend <-- Backend : Required contours, vectors, analytics...
-        alt Visible image
-            Frontend <-- Backend : RASTER_TILE_SYNC
-            Frontend <-- Backend : RASTER_TILE_DATA
-            Frontend <-- Backend : RASTER_TILE_SYNC
-        end
-    end
-    Frontend -> Backend: ANIMATION_FLOW_CONTROL (active image)
-    User <-- Frontend: Displays updated image
-    Group For each image
-        Frontend <-- Backend : Required contours, vectors, analytics...
-        alt Visible image
-            Frontend <-- Backend : RASTER_TILE_SYNC
-            Frontend <-- Backend : RASTER_TILE_DATA
-            Frontend <-- Backend : RASTER_TILE_SYNC
-        end
-    end
-    Frontend -> Backend: ANIMATION_FLOW_CONTROL (active image)
-    User <-- Frontend: Displays updated image
     User -> Frontend : Stops playback
     Frontend -> Backend : STOP_ANIMATION
-    Frontend -> Backend : SET_IMAGE_CHANNELS
+    Frontend -> Backend : SET_IMAGE_VIEW
     Frontend <-- Backend : RASTER_TILE_DATA
-    Frontend <-- Backend : RASTER_TILE_DATA
-    deactivate Frontend
     deactivate Backend
-    
-
-Active and visible spectrally matched images are sent as tiled data. For each image, the backend first sends the :carta:ref:`RASTER_TILE_SYNC` message with `end_sync` false. Tiled data are then sent with :carta:ref:`RASTER_TILE_DATA`. After all the tiles are sent, the backend sends the :carta:ref:`RASTER_TILE_SYNC` message again with `end_sync` true. In order to keep the image view channel and full image histogram synchronised, :carta:ref:`REGION_HISTOGRAM_DATA` messages are sent to the frontend, containing the channel histogram for the new channel. During animation playback, each animation step will result in image data stream messages, as well as any relevant analytics updates, including :carta:ref:`SPATIAL_PROFILE_DATA`, :carta:ref:`REGION_STATS_DATA`, :carta:ref:`CONTOUR_IMAGE_DATA`, and :carta:ref:`VECTOR_OVERLAY_TILE_DATA`. If zooming or panning occurs during animation, or if an image becomes visible or invisible in the image view panel, :carta:ref:`ADD_REQUIRED_TILES` messages of the frames are sent to the backend, updating the requirements. These new requirements are used in the next frame generated by the backend.
-
+    deactivate Frontend

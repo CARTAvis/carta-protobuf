@@ -26,13 +26,13 @@ Catalog file list
     end box
     activate Frontend
     User -> Frontend : Selects sub-directory
-    Frontend -> Backend : CATALOG_FILE_LIST_REQUEST
+    Frontend -> Backend : CATALOG_LIST_REQUEST
     activate Backend
     Backend -> Backend : Finds file in \n sub-directory
-    Frontend <-- Backend : CATALOG_LIST_PROGRESS
+    Frontend <-- Backend : REQUEST_PROGRESS
     User -> Frontend : (Cancels the Catalog file list)
-    Frontend -> Backend : (STOP_CATALOG_LIST)
-    Frontend <-- Backend : CATALOG_FILE_LIST_RESPONSE
+    Frontend -> Backend : (CANCEL_REQUEST)
+    Frontend <-- Backend : CATALOG_LIST_RESPONSE
     deactivate Backend
     User <-- Frontend : Displays updated \n file browser
     deactivate Frontend
@@ -88,7 +88,7 @@ Opening catalog file
             Frontend -> Backend : OPEN_CATALOG_FILE
             activate Backend
             Backend -> Backend : Analyzes XML file
-            Backend --> Frontend : OPEN_CATALOG_FILE_AFK
+            Backend --> Frontend : OPEN_CATALOG_FILE_ACK
             deactivate Backend
             Frontend -> Frontend : Loads preview data \n into catalog widget
             Frontend -> User : Opens catalog widget \n with selected file
@@ -97,7 +97,7 @@ Opening catalog file
             Frontend -> Backend : OPEN_CATALOG_FILE
             activate Backend
             Backend -> Backend : Analyzes XML file
-            Backend --> Frontend : OPEN_CATALOG_FILE_AFK
+            Backend --> Frontend : OPEN_CATALOG_FILE_ACK
             deactivate Backend 
             Frontend -> User : Displays error message
         end
@@ -190,7 +190,7 @@ Closing catalog file
     end box
     activate Frontend
     User -> Frontend : Closes catalog file
-    Frontend -> Backend : CATALOG_CLOSE_FILE
+    Frontend -> Backend : CLOSE_CATALOG_FILE
     activate Backend
     Backend -> Backend : Closes file
     deactivate Backend 

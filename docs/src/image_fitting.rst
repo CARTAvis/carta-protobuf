@@ -3,9 +3,9 @@
 Image fitting
 -----------------
 
-Users can fit multiple 2D Gaussian components to the selected file with the image fitting widget. Frontend sends :carta:ref:`FITTING_REQUEST` with ``file_id``, ``region_id``, ``initial_values``, and other settings. Backend fits the current channel and polarization of the file. For each fitting iteration, backend sends back :carta:ref:`FITTING_PROGRESS` to update the progress. When the fitting is complete, backend responds with :carta:ref:`FITTING_RESPONSE`. When there are newly generated modal and residual images, the new file IDs are incremented from the last opened image. 
+Users can fit multiple 2D Gaussian components to the selected file with the image fitting widget. The frontend sends :carta:ref:`FITTING_CALCULATION` with the plane of the image, the shape of the region, the initial values, and other settings. During the fitting, the backend sends :carta:ref:`REQUEST_PROGRESS`. When the fitting is complete, the backend answers with :carta:ref:`FITTING_CALCULATION_ACK`. The frontend chooses the file IDs of the model and the residual image, and leaves them out if it does not want these images.
 
-Users can cancel the requested fitting with the progress widget. Frontend sends :carta:ref:`STOP_FITTING`, and backend sents back :carta:ref:`FITTING_RESPONSE` after the fitting is canceled.
+Users can cancel the requested fitting with the progress widget. The frontend sends :carta:ref:`CANCEL_REQUEST`, and the backend still answers with :carta:ref:`FITTING_CALCULATION_ACK`.
 
 The sequence diagram is shown below:
 
@@ -26,16 +26,16 @@ The sequence diagram is shown below:
 
     User -> Frontend : Set fitting parameters
     activate Frontend
-    Frontend -> Backend : FITTING_REQUEST
+    Frontend -> Backend : FITTING_CALCULATION
     activate Backend
     Backend -> Backend : Setup 2D Gaussian fitting
     loop
         Backend -> Backend : One fitting iteration
-        Frontend <-- Backend : FITTING_PROGRESS
+        Frontend <-- Backend : REQUEST_PROGRESS
     end
     User -> Frontend : (Cancels the requested fitting)
-    Frontend -> Backend : (STOP_FITTING)
-    Frontend <-- Backend : FITTING_RESPONSE
+    Frontend -> Backend : (CANCEL_REQUEST)
+    Frontend <-- Backend : FITTING_CALCULATION_ACK
     deactivate Backend
     User <-- Frontend : Displays fitting results
     deactivate Frontend

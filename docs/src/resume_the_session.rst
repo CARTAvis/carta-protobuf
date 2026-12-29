@@ -3,32 +3,48 @@
 Resume the session
 ------------------
 
-The basic idea is that, when the frontend reconnects to the backend (with :carta:ref:`REGISTER_VIEWER`), it would also send some state information, such as:
+The backend keeps nothing of a session after the connection is lost. The frontend keeps the whole state, and builds the session again with the usual messages. There is no separate message for it.
 
--  list of open files, along with their IDs and the current channels and stokes
--  list of regions for each file, along with all their properties
+When the connection is lost, all requests that wait for an answer fail in the frontend, and an animation stops. After the reconnection:
 
-Users can choose whether to resume the session while reconnected. If yes, then the backend would then reconstruct the session based on the frontend's message, by opening files again, changing to the appropriate channels, and so on, and then adding the regions and then set requirements.
+#. The frontend sends :carta:ref:`REGISTER_VIEWER` with the earlier session ID, and checks the ICD version of the answer.
+#. It opens the files again with their earlier file IDs, using :carta:ref:`OPEN_FILE`, :carta:ref:`CONCAT_STOKES_FILES` or :carta:ref:`REMOTE_FILE_REQUEST`.
+#. It makes the generated images again, such as moment and PV images. If the source of one was closed, the frontend opens the source in the background and closes it at the end.
+#. As soon as an image is there, the frontend sends its view, contours, vectors and analyses again.
+#. It opens the catalogs again, with their filters and sorting.
 
-There are two use cases for resuming with an existing session ID, and a third where resume is not possible.
+If a file cannot be opened again, the user chooses another file, tries again, or leaves it out. An image that is left out is closed, together with the images that were made from it.
 
-#. Backend is restarted, frontend connects, frontend sends state information.
+If the size or the date of a file has changed, the frontend drops the results that it has kept for it, and asks for them again.
 
-   #. Frontend sends :carta:ref:`REGISTER_VIEWER` with session_id > 0.
-   #. Restarted backend has no session_ids, :carta:ref:`REGISTER_VIEWER_ACK` sets session_type=RESUMED\ *.* Backend creates new Session with given session_id (On Connect).
-   #. Frontend sends state to backend, i.e., sends :carta:ref:`RESUME_SESSION` message with state information, backend responds with :carta:ref:`RESUME_SESSION_ACK`.
-   #. Backend sets state in newly-created Session.
+.. uml::
 
-#. Network connection drops, frontend reconnects to backend with existing session id.
+    skinparam style strictuml
+    hide footbox
+    title Reconnection
 
-   #. While the network connection drops. It seems the uWebsocket has a default timeout setting for 15,000 ms (need to verify). For the new version of uWebsocket, we can set the timeout via the variable “\ *.idleTimeout”*. On Disconnect is called after the timeout and then backend deletes Session.
-   #. Frontend sends :carta:ref:`REGISTER_VIEWER` with session_id > 0.
-   #. Backend has session_id, :carta:ref:`REGISTER_VIEWER_ACK` sets session_type=RESUMED. Frontend sends state to backend with :carta:ref:`RESUME_SESSION`, and backend responses with :carta:ref:`RESUME_SESSION_ACK`.
-   #. Backend sets state in existing Session, requirements trigger sending data streams (possibly cached).
+    actor User
+    box "Client-side" #EDEDED
+    participant Frontend
+    end box
 
-#. Frontend is restarted, has no existing session id so cannot resume even though backend continues.
-
-   #. Frontend sends :carta:ref:`REGISTER_VIEWER` with session_id = 0.
-   #. Backend creates a new Session, :carta:ref:`REGISTER_VIEWER_ACK` sets session_type=NEW.
-   #. The Session will be deleted immediately while the frontend is restarted.
-
+    box "Server-side" #lightblue
+    participant Backend
+    end box
+    activate Frontend
+    Frontend -> Backend : REGISTER_VIEWER\n(earlier session ID)
+    activate Backend
+    Frontend <-- Backend : REGISTER_VIEWER_ACK
+    loop For each file
+        Frontend -> Backend : OPEN_FILE\n(earlier file ID)
+        Frontend <-- Backend : OPEN_FILE_ACK
+    end
+    loop For each generated image, such as a moment image
+        Frontend -> Backend : MOMENT_CALCULATION\n(earlier file IDs)
+        Frontend <-- Backend : MOMENT_CALCULATION_ACK
+    end
+    Frontend -> Backend : SET_IMAGE_VIEW, REGION_ANALYSIS, ...
+    Frontend <-- Backend : Tiles, results, ...
+    deactivate Backend
+    User <-- Frontend : Displays the images\nand the plots
+    deactivate Frontend

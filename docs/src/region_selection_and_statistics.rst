@@ -3,306 +3,137 @@
 Region selection and statistics
 -------------------------------
 
-.. _Region creation:
+.. _Regions:
 
-Region creation
+Regions
+~~~~~~~
+
+Only the frontend keeps the regions. Creating, changing or removing a region needs no message by itself. When a widget shows a result of a region, the frontend sends the shape of the region with the request. ``reference_file_id`` in :carta:ref:`RegionShape` says in which image's pixels the shape is, such as when the region was drawn on another matched image. The backend then transforms it.
+
+.. _Region analyses:
+
+Region analyses
 ~~~~~~~~~~~~~~~
 
-Regions can be created, removed and updated. Any profiles or statistics data associated with a region flow from the backend to the server whenever an update is required. Updates may be required (a) when a region is created or updated; (b) when the image channel is explicitly switched to a different channel or Stokes parameter using :carta:ref:`SET_IMAGE_CHANNELS` or (c) when an animation playback results in the image view being updated implicitly.
+:carta:ref:`REGION_ANALYSIS` asks for one calculation of one region, in one plane of one image:
 
-In addition, the backend may choose to provide partial region statistics or profile updates if the calculations are time-intensive. When creating a region, the ``region_id`` field of :carta:ref:`SET_REGION` is less than zero: the backend generates the unique region_id field, and returns it in the acknowledgement message.
+-  ``statistics``: the statistics that need one pass over the pixels, such as the sum and the mean
+-  ``quantiles``: the median and other statistics that need sorted values
+-  ``spectrum`` and ``quantile_spectrum``: the same statistics for each channel
+-  ``histogram``: of one channel, or of all channels
+-  ``point``: the value and the spatial profiles of a pixel, or the profile along a line
 
-.. uml::
-    
-    skinparam style strictuml
-    hide footbox
-    title Creating a region
-    
-    actor User
-    box "Client-side" #EDEDED
-            participant Frontend
-    end box
-    
-    box "Server-side" #lightblue
-    	participant Backend
-    end box
-    User -> Frontend: Draws new region
-    activate Frontend
-    Frontend -> Backend : SET_REGION
-    activate Backend
-    Frontend <-- Backend : SET_REGION_ACK
-    User <-- Frontend: Displays region\noverlay
-    Backend <- Backend : Begins region\nspectral profile\ncalculation
-    Frontend <- Backend : SPECTRAL_PROFILE_DATA\n(partial)
-    User <- Frontend : Displays region\nspectral profile\n(with progress bar)
-    Backend <- Backend : Continues region\nspectral profile\ncalculation
-    Frontend <- Backend : SPECTRAL_PROFILE_DATA
-    deactivate Backend
-    User <- Frontend : Displays region\nspectral profile
-    deactivate Frontend
-    
+A region with statistics, a spectrum and a histogram has three analyses. The region is left out for the whole image. The frontend calculates the other statistics from those that it gets, such as the flux density from the sum.
+
+The answers are :carta:ref:`REGION_ANALYSIS_DATA` messages. A calculation that takes long sends its progress and partial results. The last message has a ``progress`` of 1, also after a failure.
 
 .. uml::
-    
+
     skinparam style strictuml
     hide footbox
-    title Updating a region
-    
+    title Showing a spectral profile
+
     actor User
     box "Client-side" #EDEDED
-            participant Frontend
+    participant Frontend
     end box
-    
+
     box "Server-side" #lightblue
-    	participant Backend
+    participant Backend
     end box
-    User -> Frontend: Edits region\ncontrol points
+    User -> Frontend : Selects a region\nin the spectral profiler
     activate Frontend
-    Frontend -> Backend : SET_REGION
+    Frontend -> Backend : REGION_ANALYSIS
     activate Backend
-    Frontend <-- Backend : SET_REGION_ACK
-    User <-- Frontend: Updates region\noverlay
-    Backend <- Backend : Calculates region\nspectral profile
-    Frontend <- Backend : SPECTRAL_PROFILE_DATA
+    Frontend <-- Backend : REGION_ANALYSIS_DATA\n(partial)
+    User <-- Frontend : Displays partial profile\nand progress bar
+    Frontend <-- Backend : REGION_ANALYSIS_DATA\n(complete)
     deactivate Backend
-    User <- Frontend : Displays region\nspectral profile
+    Frontend -> Frontend : Keeps the result
+    User <-- Frontend : Displays profile
     deactivate Frontend
-    
+
+.. _Live analyses:
+
+Live analyses
+~~~~~~~~~~~~~
+
+An analysis with ``is_live`` is calculated again when the image shows another channel. With ``is_following_stokes``, it also follows the Stokes parameter. The frontend chooses its ``analysis_id``. A new live analysis with the same ID replaces the earlier one, and :carta:ref:`CANCEL_REQUEST` with the ID of its newest request ends it. Without ``is_live``, the analysis answers once.
+
+While the user moves a region, the frontend sends the analysis with ``is_draft`` for each new shape. The spectra of a draft have only the statistics on the screen, and the frontend does not keep them. When the user lets the region go, the frontend sends the analysis without ``is_draft``.
+
+.. uml::
+
+    skinparam style strictuml
+    hide footbox
+    title Moving a region
+
+    actor User
+    box "Client-side" #EDEDED
+    participant Frontend
+    end box
+
+    box "Server-side" #lightblue
+    participant Backend
+    end box
+    User -> Frontend : Moves region
+    activate Frontend
+    loop While the user moves the region
+        Frontend -> Backend : REGION_ANALYSIS\n(is_draft)
+        activate Backend
+        Frontend <-- Backend : REGION_ANALYSIS_DATA
+        deactivate Backend
+        User <-- Frontend : Updates plots
+    end
+    User -> Frontend : Lets the region go
+    Frontend -> Backend : REGION_ANALYSIS
+    activate Backend
+    Frontend <-- Backend : REGION_ANALYSIS_DATA
+    deactivate Backend
+    User <-- Frontend : Updates plots
+    deactivate Frontend
 
 .. _Cursor updates:
 
 Cursor updates
 ~~~~~~~~~~~~~~
 
-As viewing profiles based on the position of the cursor is a very common use case, a separate control message is used specifically for this purpose, and does not require the definition of any additional region. The cursor-based region has a ``region_id`` field value of zero, and is defined as a point-type region. The X and Y coordinates of the region can only be updated via the :carta:ref:`SET_CURSOR` command, while the channel and Stokes coordinates are automatically updated by the backend whenever the image view is changed.
-
-.. uml::
-    
-    skinparam style strictuml
-    hide footbox
-    title Updating cursor information
-    
-    actor User
-    box "Client-side" #EDEDED
-            participant Frontend
-    end box
-    
-    box "Server-side" #lightblue
-    	participant Backend
-    end box
-    User -> Frontend: Moves mouse cursor
-    activate Frontend
-    Frontend -> Backend : SET_CURSOR
-    activate Backend
-    Backend <- Backend : Calculates profiles
-    Frontend <- Backend : SPATIAL_PROFILE_DATA
-    User <- Frontend : Displays profiles
-    Backend <- Backend : Continues spectral\nprofile calculation
-    Frontend <- Backend : SPECTRAL_PROFILE_DATA
-    deactivate Backend
-    User <- Frontend : Displays profiles
-    deactivate Frontend
-    
-
-.. _Region requirements:
-
-Region requirements
-~~~~~~~~~~~~~~~~~~~
-
-Each region can have analytical data requirements associated. For example, the user may wish to display the Z-profile of a particular region, while displaying the X- and Y-profiles of the cursor region. Whenever an analytical widget is added or removed in the frontend, the frontend must update the requirements associated with that region using the relevant command:
-
--  ``SET_SPECTRAL_REQUIREMENTS`` for spectral profiler widgets
--  ``SET_SPATIAL_REQUIREMENTS`` for spatial profiler widgets
--  ``SET_STATS_REQUIREMENTS`` for stats info displays
--  ``SET_HISTOGRAM_REQUIREMENTS`` for histograms plot widgets
-
-After each requirements update, the backend should then assess the new requirements to determine whether any new or updated analytical data needs to be sent to the frontend. As an example: adding a spectral profile widget on the frontend and setting its requirements will mean that the region it is associated with now has an additional requirement, and the frontend requires new data. As such, the backend will calculate the required spectral profile and send it using :ref:`SPECTRAL_PROFILE_DATA <regionstatsdata>`. However, removing the spectral profile widget on the frontend will now remove that requirement, but no new :ref:`SPECTRAL_PROFILE_DATA <regionstatsdata>` message is needed from the frontend.
-
-.. uml::
-    
-    skinparam style strictuml
-    hide footbox
-    title Adding a new profile plot
-    
-    actor User
-    box "Client-side" #EDEDED
-            participant Frontend
-    end box
-    
-    box "Server-side" #lightblue
-    	participant Backend
-    end box
-    User -> Frontend: Adds new profile plot
-    activate Frontend
-    Frontend -> Backend : SET_SPECTRAL_REQUIREMENTS
-    activate Backend
-    Backend <- Backend : Calculates profiles
-    Frontend <- Backend : SPECTRAL_PROFILE_DATA
-    deactivate Backend
-    User <- Frontend : Displays profiles
-    deactivate Frontend
-    
-
-.. uml::
-    
-    skinparam style strictuml
-    hide footbox
-    title Removes a profile plot
-    
-    actor User
-    box "Client-side" #EDEDED
-            participant Frontend
-    end box
-    
-    box "Server-side" #lightblue
-    	participant Backend
-    end box
-    User -> Frontend: Removes a profile plot
-    activate Frontend
-    Frontend -> Backend : SET_SPECTRAL_REQUIREMENTS
-    deactivate Frontend
-    activate Backend
-    deactivate Backend
-    
-
-If a region’s parameters are changed, the backend determines which calculations need to be updated, based on the region’s requirements set, and any required data is sent to the frontend through a new data stream message:
-
-.. uml::
-    
-    skinparam style strictuml
-    hide footbox
-    title Updating profile plots
-    
-    actor User
-    box "Client-side" #EDEDED
-            participant Frontend
-    end box
-    
-    box "Server-side" #lightblue
-    	participant Backend
-    end box
-    User -> Frontend: Edits region
-    activate Frontend
-    Frontend -> Backend : SET_REGION
-    activate Backend
-    Backend <- Backend : Calculates profiles
-    Frontend <- Backend : SPECTRAL_PROFILE_DATA
-    deactivate Backend
-    User <- Frontend : Displays profiles
-    deactivate Frontend
-    
-
-When all files are closed, regions associated with that file are removed, both on the frontend and on the backend. When only a single frame is closed, the regions persist.
-
-.. uml::
-    
-    skinparam style strictuml
-    hide footbox
-    title Closing a file
-    
-    actor User
-    box "Client-side"  #EDEDED
-    participant Frontend
-    end box
-    
-    box "Server-side" #lightblue
-    participant Backend
-    end box
-    User -> Frontend : Closes file
-    activate Frontend
-    Frontend -> Backend : CLOSE_FILE
-    Frontend -> Frontend : Remove regions
-    deactivate Frontend
-    activate Backend
-    Backend -> Backend : Closes file and\nremoves regions
-    deactivate Backend
-    
+The cursor is a live analysis of a point. The answer has the value of the pixel and the profiles that the frontend asked for. It also has the coordinates of the pixel that was read, because only the backend knows them in a matched image. A spectral profiler that follows the cursor has a live spectrum of the same point.
 
 .. _Per-cube histograms:
 
 Per-cube histograms
 ~~~~~~~~~~~~~~~~~~~
 
-As users may wish to use a histogram generated from the entire cube to choose their render bounds, the backend needs to support the calculation of a histogram on a per-cube as well as per-slice basis. A per-cube histogram is requested through the :carta:ref:`SET_HISTOGRAM_REQUIREMENTS` message, with the region ID set to -2. As per-cube histograms may take a long time to calculate, there are additional requirements over and above per-slice histograms.
-
-The backend should deliver results from the histogram calculation at regular intervals. As the histogram. As the histogram calculation consists of a large number of separable calculations (reading through individual slices to determine min/max, reading through individual slices to fill the histogram bins), the backend can split the calculation up into smaller tasks, and deliver cumulative results to the frontend.
+A histogram of the whole cube is a ``histogram`` analysis with ``is_cube``. It can take a long time, so the backend sends the progress and partial results, and the frontend asks the user first. The user can cancel it.
 
 .. uml::
-    
+
     skinparam style strictuml
     hide footbox
-    title Calculating Per-cube histogram
+    title Calculating a per-cube histogram
+
     actor User
     box "Client-side" #EDEDED
-            participant Frontend
+    participant Frontend
     end box
-    
+
     box "Server-side" #lightblue
-    	participant Backend
+    participant Backend
     end box
-    User -> Frontend: Selects per-cube histogram
+    User -> Frontend : Selects per-cube histogram
     activate Frontend
-    Frontend -> User: Warns user of possible delay
-    User -> Frontend: Confirms selection
-    Frontend -> Backend : SET_HISTOGRAM_REQUIREMENTS
-    deactivate Frontend
-    
+    User <-- Frontend : Warns user of possible delay
+    User -> Frontend : Confirms selection
+    Frontend -> Backend : REGION_ANALYSIS
     activate Backend
-    Backend -> Backend: Begins calculation
-    Frontend <-- Backend: REGION_HISTOGRAM_DATA (partial)
-    activate Frontend
-    User <-- Frontend: Displays progress indicator
-    deactivate Frontend
-    
-    Backend -> Backend: Continues calculation
-    Frontend <-- Backend: REGION_HISTOGRAM_DATA (partial)
-    activate Frontend
-    User <-- Frontend: Displays progress indicator
-    deactivate Frontend
-    
-    Backend -> Backend: Completes calculation
-    Frontend <-- Backend: REGION_HISTOGRAM_DATA (complete)
+    loop
+        Frontend <-- Backend : REGION_ANALYSIS_DATA\n(partial)
+        User <-- Frontend : Displays progress
+    end
+    User -> Frontend : (Cancels calculation)
+    Frontend -> Backend : (CANCEL_REQUEST)
+    Frontend <-- Backend : REGION_ANALYSIS_DATA\n(complete or ERROR_CANCELLED)
     deactivate Backend
-    activate Frontend
-    User <-- Frontend: Displays histogram
+    User <-- Frontend : Displays histogram
     deactivate Frontend
-    
-
-The backend should be able to cancel the histogram calculation when receiving a specific message from the frontend. By sending a second :carta:ref:`SET_HISTOGRAM_REQUIREMENTS` message to the backend, with the region ID set to -2 and an empty histogram list, the frontend can indicate to the backend that the per-cube histogram is no longer required, and the backend can cancel the calculation.
-
-.. uml::
-    
-    skinparam style strictuml
-    hide footbox
-    title Calculating Per-cube histogram
-    actor User
-    box "Client-side" #EDEDED
-            participant Frontend
-    end box
-    
-    box "Server-side" #lightblue
-    	participant Backend
-    end box
-    User -> Frontend: Selects per-cube histogram
-    activate Frontend
-    Frontend -> User: Warns user of possible delay
-    User -> Frontend: Confirms selection
-    Frontend -> Backend : SET_HISTOGRAM_REQUIREMENTS
-    deactivate Frontend
-    
-    activate Backend
-    Backend -> Backend: Begins calculation
-    Frontend <-- Backend: REGION_HISTOGRAM_DATA (partial)
-    activate Frontend
-    User <-- Frontend: Displays progress indicator
-    deactivate Frontend
-    
-    Backend -> Backend: Continues calculation
-    User -> Frontend: Cancels calculataion
-    activate Frontend
-    Frontend -> Backend: SET_HISTOGRAM_REQUIREMENTS\n(with empty histogram list)
-    deactivate Frontend
-    Backend -> Backend: Cancels calculation
-    deactivate Backend
-    
-

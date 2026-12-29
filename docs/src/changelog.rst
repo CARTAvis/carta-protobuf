@@ -183,7 +183,7 @@ CARTA version 3
      - Added :carta:ref:`SplataloguePing` and :carta:ref:`SplataloguePong` messages.
    * - ``23.0.0``
      - 28/06/21
-     - Added :carta:ref:`SpatialConfig` submessage with fields for spatial profile mip and range, and added mip field to :carta:ref:`SpatialProfile`. Updated comments for :carta:ref:`SpatialConfig` and :carta:ref:`SpectralConfig`.
+     - Added ``SpatialConfig`` submessage with fields for spatial profile mip and range, and added mip field to :carta:ref:`SpatialProfile`. Updated comments for ``SpatialConfig`` and ``SpectralConfig``.
    * - ``22.0.0``
      - 28/06/21
      - Added :carta:ref:`DirectoryInfo` message.
