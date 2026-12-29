@@ -1,0 +1,31 @@
+syntax = "proto3";
+package CARTA;
+
+import "outcome.proto";
+
+// Hides pixels by their value. A hidden pixel is NaN in everything that is made from the open image: tiles, histograms,
+// statistics, profiles, contours, vectors, moments, PV images, fits and saved files. The file itself does not change
+message MaskRange {
+    // The mask is only for this Stokes, also a computed one. The values of a computed Stokes are compared after the calculation, from
+    // I, Q, U and V without their masks
+    sfixed32 stokes = 1;
+    // In the unit of the image. Both are included in the range, and compared with all digits of the file. Left out for no limit
+    optional double min = 2;
+    optional double max = 3;
+    // Hides the pixels in the range, and not those outside
+    bool is_inside_hidden = 4;
+}
+
+// Replaces all masks of an open image
+message SetImageMask {
+    sfixed32 file_id = 1;
+    // At most one for each Stokes. Empty for an image without a mask
+    repeated MaskRange ranges = 2;
+}
+
+// Everything of the image that comes after this answer has the new masks. The backend calculates the live analyses, the histogram,
+// the contours and the vectors again. The frontend forgets its tiles and other results of the image, and asks for the visible
+// tiles. A calculation that was running, such as a moment, keeps the masks that it began with
+message SetImageMaskAck {
+    Outcome outcome = 1;
+}

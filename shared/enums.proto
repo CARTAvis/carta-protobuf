@@ -68,6 +68,8 @@ enum EventType {
     PLANE_HISTOGRAM = 1016;
     SAVE_CATALOG_FILE = 1017;
     SAVE_CATALOG_FILE_ACK = 1018;
+    SET_IMAGE_MASK = 1019;
+    SET_IMAGE_MASK_ACK = 1020;
 }
 
 enum SessionType {

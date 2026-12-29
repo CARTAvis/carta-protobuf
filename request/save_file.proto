@@ -21,6 +21,8 @@ message SaveFile {
     double rest_freq = 9;
     // Overwrite existing image
     bool overwrite = 10;
+    // Saves the pixels that a mask of the image hides, too. Without it, they are NaN, and the header says which mask it was
+    bool is_mask_ignored = 11;
     // Left out for the whole image
     RegionShape region = 1000;
 }
