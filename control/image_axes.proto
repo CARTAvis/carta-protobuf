@@ -1,0 +1,22 @@
+syntax = "proto3";
+package CARTA;
+
+import "defs.proto";
+import "outcome.proto";
+
+// Shows other places on the axes of an open image that are neither shown nor stepped through, such as another time of a cube with the
+// axes RA, DEC, FREQ, STOKES and TIME. The channel and the Stokes stay as they are, and so do the regions and the masks
+message SetAxisPositions {
+    sfixed32 file_id = 1;
+    // An axis that is left out stays where it is
+    repeated AxisPosition positions = 2;
+}
+
+// Everything of the image that comes after this answer is of the new places. As after SetImageMask, the backend calculates the live
+// analyses, the histogram, the contours and the vectors again, and the frontend asks for the visible tiles. A calculation that was
+// running, such as a moment, keeps the places that it began with
+message SetAxisPositionsAck {
+    Outcome outcome = 1;
+    // Of the new places
+    repeated Beam beam_table = 2;
+}

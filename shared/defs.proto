@@ -69,6 +69,26 @@ message HeaderEntry {
     string comment = 5;
 }
 
+// A place on an axis of the file
+message AxisPosition {
+    // In the order of the file, from 0
+    sfixed32 axis = 1;
+    // From 0
+    sfixed32 index = 2;
+}
+
+// What each axis of the file is used for, by its place in the file from 0. The first pixel of all others is used if they have no position
+message ImageAxesSelection {
+    // The two shown axes. x can be behind y in the file
+    sfixed32 x = 1;
+    sfixed32 y = 2;
+    // The axis that the user steps through, and along which spectra and moments are calculated. It does not have to be a spectral one
+    optional sfixed32 channel = 3;
+    // Only an axis of the kind AXIS_STOKES
+    optional sfixed32 stokes = 4;
+    repeated AxisPosition positions = 5;
+}
+
 message ImageAxis {
     AxisKind kind = 1;
     // As in the file, such as "RA---SIN"
@@ -78,6 +98,10 @@ message ImageAxis {
     // The first pixel is 0. Left out if the file has none
     optional double reference_pixel = 5;
     optional double reference_value = 6;
+    // The value of each pixel in `unit`, if the axis has values. Only for an axis that is neither a longitude, a latitude, a spectral nor a Stokes axis
+    repeated double values = 7;
+    // For a time axis: the time of each pixel as MJD in UTC. Empty if the file does not say when its times begin
+    repeated double mjd = 8;
 }
 
 // What the frontend needs to know about an image. The header entries are only for display
@@ -101,6 +125,8 @@ message ImageDescription {
     sfixed32 bytes_per_pixel = 11;
     // The place of the telescope is known, so TOPO is possible
     bool has_observer_position = 12;
+    // What the axes are used for in this image. FileInfoResponse has what OpenFile uses without a selection
+    ImageAxesSelection selected_axes = 13;
 }
 
 message AxesNumbers {

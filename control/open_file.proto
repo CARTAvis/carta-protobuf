@@ -23,6 +23,8 @@ message OpenFile {
     bool lel_expr = 6;
     // Defines whether to support AIPS beam in FITS history headers
     bool support_aips_beam = 7;
+    // Left out for the usual use of the axes: the sky is shown, and the user steps through the spectral axis
+    ImageAxesSelection axes = 8;
 }
 
 // OPEN_FILE_ACK
