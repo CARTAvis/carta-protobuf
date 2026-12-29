@@ -110,7 +110,7 @@ Unlike when zooming and panning, the frontend waits for the end of the frame bef
 Channel map
 ~~~~~~~~~~~
 
-A channel map shows several channels of one image. The frontend sends :carta:ref:`SET_CHANNEL_MAP_VIEW` with the channels in view, and with the channels and tiles that it does not have yet. Each channel comes as a frame of its own. The channel of the image itself stays as it is. The frontend confirms the frames with :carta:ref:`FRAME_RECEIVED`, so that the backend does not send more than the frontend can take.
+A channel map shows several channels of one image: consecutive ones, or every nth one with ``channel_step``. The frontend sends :carta:ref:`SET_CHANNEL_MAP_VIEW` with the channels in view, and with the channels and tiles that it does not have yet. Each channel comes as a frame of its own. The channel of the image itself stays as it is. The frontend confirms the frames with :carta:ref:`FRAME_RECEIVED`, so that the backend does not send more than the frontend can take.
 
 .. _Animation:
 

@@ -27,6 +27,8 @@ message SetChannelMapView {
     repeated sfixed32 new_tiles = 5;
     repeated sfixed32 visible_tiles = 6;
     TileCompression compression = 7;
+    // Only every nth channel of both ranges, from the first one of each. 0 is the same as 1
+    sfixed32 channel_step = 8;
 }
 
 message FramePlane {
