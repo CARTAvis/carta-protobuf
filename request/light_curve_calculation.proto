@@ -1,0 +1,47 @@
+syntax = "proto3";
+package CARTA;
+
+import "defs.proto";
+import "enums.proto";
+import "outcome.proto";
+import "selection.proto";
+
+// One image of a curve. It gives one point, or one for each place in `times`
+message LightCurveImage {
+    // The Stokes is that of this file. The channel is not used if `times` is on the channel axis
+    ImagePlane plane = 1;
+    // The places on the axes that are not shown. An axis that is left out stays where the image shows it when the request comes
+    repeated AxisPosition positions = 2;
+    // The time axis, and the places to measure. Left out for an image without one. It is an error if the axis is shown or in `positions`
+    AxisRange times = 3;
+}
+
+// The source has the shape of the beam and is at the center of the region: the middle of the box around it in the pixels of the region.
+// Only its brightness is fitted. An image fails if its Stokes is a computed one, because that noise is never below 0
+message PointSourceSettings {
+    // The pixels that are fitted: up to this distance from the position, in FWHM of the beam in each direction. 0 for 1.5
+    double fit_radius = 1;
+    // Fit a constant below the source too. Without it, the image has no background
+    bool is_background_fitted = 2;
+    // The ring in which the noise is measured, in FWHM of the beam. Left out for 2 to 5
+    DoubleBounds noise_ring = 3;
+}
+
+// One curve: a region, a way to measure, and one polarization of all images. It is answered by LightCurveImageInfo and LightCurvePoints in
+// any order, and then once by LightCurveCalculationAck, also after a CancelRequest. Nothing of it comes later. The curve is cancelled if one of its
+// images or the image of the region is closed. Places and masks are those of the time when the request comes. The user sees no change
+message LightCurveCalculation {
+    repeated LightCurveImage images = 1;
+    // It always has `reference_file_id`. It has an inside, or is a point. The backend finds its place on the sky in each image. If neither image has coordinates of the sky,
+    // the pixels are used. If only one has, the image has no points
+    RegionShape region = 2;
+    oneof method {
+        NoSettings statistics = 3;
+        PointSourceSettings point_source = 4;
+    }
+}
+
+message LightCurveCalculationAck {
+    // It has a code only if there is no curve at all. An image or a point that fails has its own
+    Outcome outcome = 1;
+}

@@ -1,0 +1,68 @@
+syntax = "proto3";
+package CARTA;
+
+import "defs.proto";
+import "enums.proto";
+import "outcome.proto";
+import "region_analysis_data.proto";
+
+// What is the same for all times of an image. It comes before the first points of the image, or alone if the image fails
+message LightCurveImageInfo {
+    // The place in `images` of the request
+    sfixed32 image = 1;
+    // After a failure, the image has no points
+    Outcome outcome = 2;
+    // Of the pixels, as in the file
+    string image_unit = 3;
+    // Of `sum` times `flux_factor` of the statistics, such as "mJy" or "K*arcsec^2". Empty if the image has no `flux_factor`
+    string flux_unit = 8;
+    // In the rest frame of the file. Left out if it has none, or if the times are on the channel axis and the file has no other frequency
+    optional double frequency_hz = 4;
+    // Such as "LSRK". Empty if the file does not say it
+    string spectral_system = 5;
+    // Neither this image nor that of the region has coordinates of the sky
+    bool is_placed_by_pixels = 6;
+    // The image has a mask by value. It hides faint pixels, so faint sources seem brighter
+    bool has_value_mask = 7;
+}
+
+// The source at the center of the region
+message PointSourceMeasurement {
+    // In Jy, also below 0. Left out if the image does not have what is needed for it, such as the frequency for an image in K
+    optional double flux = 1;
+    // The standard deviation of `flux` from the noise and its correlation over the beam. Without the error of the calibration
+    optional double flux_error = 2;
+    // The fitted peak, and its error, in the unit of the image
+    double peak = 3;
+    optional double peak_error = 4;
+    // Of the pixels in the ring without the outliers, in the unit of the image. Left out if too few pixels have a value
+    optional double rms = 5;
+    // In the unit of the image. Left out if it is not fitted
+    optional double background = 6;
+    // In the pixels of this image
+    DoublePoint position = 7;
+    // The rms of what is left after the fit, divided by `rms`. Much more than 1 means another source, a wrong position or an extended source
+    optional double residual_ratio = 8;
+    // The part of the weight of the beam on pixels that have a value, from 0 to 1
+    double coverage = 9;
+}
+
+message LightCurvePoint {
+    // The place on the time axis of the file, from 0, and not the place in `times`. 0 for an image without one
+    sfixed32 time_index = 1;
+    // Why there is no result, such as a position outside of the image
+    Outcome outcome = 2;
+    // Left out if the image has none
+    Beam beam = 3;
+    oneof result {
+        BasicStatistics statistics = 4;
+        PointSourceMeasurement point_source = 5;
+    }
+}
+
+// Each point comes once. RequestProgress says how many are done
+message LightCurvePoints {
+    // The place in `images` of the request
+    sfixed32 image = 1;
+    repeated LightCurvePoint points = 2;
+}
