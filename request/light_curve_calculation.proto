@@ -2,8 +2,8 @@ syntax = "proto3";
 package CARTA;
 
 import "defs.proto";
-import "enums.proto";
 import "outcome.proto";
+import "region_analysis.proto";
 import "selection.proto";
 
 // One image of a curve. It gives one point, or one for each place in `times`
