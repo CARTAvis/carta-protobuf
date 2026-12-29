@@ -145,6 +145,8 @@ message SpatialProfile {
     string coordinate = 4;
     sfixed32 mip = 5;
     LineProfileAxis line_axis = 6;
+    // Used instead of `raw_values_fp32` if the file has pixels with more digits than a float has, such as 64-bit floats
+    bytes raw_values_fp64 = 1000;
 }
 
 message LineProfileAxis {
@@ -248,6 +250,10 @@ message FilterConfig {
     double value = 3;
     double secondary_value = 4;
     string sub_string = 5;
+    // The values as decimal whole numbers, for a column of whole numbers. A double is exact only up to 2^53. The backend uses
+    // `value` and `secondary_value` if these are left out
+    optional string whole_value = 1000;
+    optional string whole_secondary_value = 1001;
 }
 
 message MatchedFrameList {

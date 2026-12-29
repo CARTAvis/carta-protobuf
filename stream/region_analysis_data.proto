@@ -17,6 +17,7 @@ import "selection.proto";
 //   FluxDensity  s * flux_factor
 // If n is 0, all are NaN except NumPixels and NanCount. The standard deviation of a histogram is NaN if n is 1.
 message BasicStatistics {
+    reserved 5, 6;
     // Pixels with a value. This is NumPixels
     double valid_pixel_count = 1;
     // Pixels of the region that are in the image, also those without a value
@@ -24,8 +25,8 @@ message BasicStatistics {
     double sum = 3;
     // The sum of the squares of the distances from the mean
     double squares = 4;
-    float min = 5;
-    float max = 6;
+    double min = 12;
+    double max = 13;
     // From a sum to a flux density. Left out if the image has none
     optional double flux_factor = 7;
     DoublePoint min_position = 8;
@@ -43,7 +44,9 @@ message QuantileStatistics {
     double mad = 4;
 }
 
-// One value for each channel in each list, little-endian
+// One value for each channel in each list, little-endian.
+// The minima, the maxima and the values of a pixel are in the fp64 list if the file has pixels with more digits than a float has, such as
+// 64-bit floats. The fp32 list is empty then. For all other files, it is the other way round.
 message SpectralStatistics {
     double region_pixel_count = 1;
     bytes valid_pixel_counts_fp64 = 2;
@@ -56,6 +59,9 @@ message SpectralStatistics {
     bytes polarizations_of_means_fp64 = 8;
     // For a single pixel. Then only `flux_factors_fp64` can be there too
     bytes values_fp32 = 9;
+    bytes mins_fp64 = 10;
+    bytes maxs_fp64 = 11;
+    bytes values_fp64 = 12;
 }
 
 message SpectralQuantiles {
@@ -79,10 +85,11 @@ message LargeHistogram {
 }
 
 message PointProfiles {
+    reserved 3;
     // The pixel that was read. In a matched image, only the backend knows it
     sfixed32 x = 1;
     sfixed32 y = 2;
-    float value = 3;
+    double value = 5;
     // In the order of the request
     repeated SpatialProfile profiles = 4;
 }
