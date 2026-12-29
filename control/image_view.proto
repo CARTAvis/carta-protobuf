@@ -16,19 +16,33 @@ message SetImageView {
     TileCompression compression = 5;
 }
 
-// The channel of the image itself stays as it is
+// The channel map of one image. Matched images and the layers of a color blending have a map each, and the same position in
+// `visible_channels` is the same panel in all of them. The channel of the image itself stays as it is, but its contours and
+// vectors do not come while the map is shown
 message SetChannelMapView {
+    reserved 3, 4, 8;
     sfixed32 file_id = 1;
     bool is_shown = 2;
-    // Both ends are included, here and in `new_channels`
-    IntBounds visible_channels = 3;
+    // The channel of each panel. -1 for a panel without a channel of this image. Two panels can have the same channel
+    repeated sfixed32 visible_channels = 9;
     // The channels that need `new_tiles`
-    IntBounds new_channels = 4;
+    repeated sfixed32 new_channels = 10;
     repeated sfixed32 new_tiles = 5;
+    // Empty for an image that has only contours or vectors in the map
     repeated sfixed32 visible_tiles = 6;
     TileCompression compression = 7;
-    // Only every nth channel of both ranges, from the first one of each. 0 is the same as 1
-    sfixed32 channel_step = 8;
+    // The channels whose contours or vectors the frontend does not have. After a change of their settings or of the Stokes, the
+    // backend sends them for all visible channels without a new view
+    repeated sfixed32 new_contour_channels = 11;
+    repeated sfixed32 new_vector_channels = 12;
+}
+
+enum FrameContent {
+    // With the histogram of a shown plane. In an animation, also with its contours and vectors
+    FRAME_CONTENT_TILES = 0;
+    // Only in a channel map. They come after the tiles of the channel
+    FRAME_CONTENT_CONTOURS = 1;
+    FRAME_CONTENT_VECTORS = 2;
 }
 
 message FramePlane {
@@ -38,6 +52,7 @@ message FramePlane {
     Outcome outcome = 2;
     // How many tiles were asked for. 0 is possible, such as for a hidden matched image or for one that the client has already
     sfixed32 tile_count = 3;
+    FrameContent content = 4;
 }
 
 // Before and after the tiles, histograms, contours and vectors of one step. All of them have the same frame ID. Each start has

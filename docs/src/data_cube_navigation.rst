@@ -110,7 +110,11 @@ Unlike when zooming and panning, the frontend waits for the end of the frame bef
 Channel map
 ~~~~~~~~~~~
 
-A channel map shows several channels of one image: consecutive ones, or every nth one with ``channel_step``. The frontend sends :carta:ref:`SET_CHANNEL_MAP_VIEW` with the channels in view, and with the channels and tiles that it does not have yet. Each channel comes as a frame of its own. The channel of the image itself stays as it is. The frontend confirms the frames with :carta:ref:`FRAME_RECEIVED`, so that the backend does not send more than the frontend can take.
+A channel map shows several channels of an image, each in a panel. The frontend sends :carta:ref:`SET_CHANNEL_MAP_VIEW` with the channel of each panel, and with the channels and tiles that it does not have yet. Each channel comes as a frame of its own. The channel of the image itself stays as it is. The frontend confirms the frames with :carta:ref:`FRAME_RECEIVED`, so that the backend does not send more than the frontend can take.
+
+Images that are drawn together, such as matched images or the layers of a color blending, have a map each. The same position in ``visible_channels`` is the same panel in all of them, and -1 is a panel for which an image has no channel. The backend goes from panel to panel, so that the layers of a panel come together.
+
+Contours and vectors come after the tiles of a channel, in frames of their own. The frontend names the channels whose lines it does not have. After a change of the settings or of the Stokes parameter, the backend sends the lines of all channels in view again. If the contours of a map have too many vertices, a level stops in all channels, and its last part has the reason.
 
 .. _Animation:
 
