@@ -9,6 +9,7 @@ import "selection.proto";
 message MaskRange {
     // The mask is only for this Stokes. The values of a computed Stokes are compared after the calculation, from
     // I, Q, U and V without their masks
+    // Vectors that are computed from Q and U are left out where the polarized intensity or the angle that they show is hidden
     StokesSelection stokes = 1;
     // In the unit of the image. Both are included in the range, and compared with all digits of the file. Left out for no limit
     optional double min = 2;
