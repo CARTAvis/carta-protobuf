@@ -10,4 +10,8 @@ message Outcome {
     string message = 2;
     // It worked, but the user should know this
     repeated string notes = 3;
+    // For scripts: why it failed, as a word that does not change, such as "image_busy". Empty if the code says enough
+    string reason = 4;
+    // For scripts: the argument that is wrong, such as "channels". Empty if no argument is, for example if the image is busy.
+    string parameter = 5;
 }
