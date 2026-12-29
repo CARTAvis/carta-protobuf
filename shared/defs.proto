@@ -77,6 +77,13 @@ message AxisPosition {
     sfixed32 index = 2;
 }
 
+message AxisRange {
+    // In the order of the file, from 0
+    sfixed32 axis = 1;
+    // The first and the last place, from 0. Both are included
+    IntBounds bounds = 2;
+}
+
 // What each axis of the file is used for, by its place in the file from 0. The first pixel of all others is used if they have no position
 message ImageAxesSelection {
     // The two shown axes. x can be behind y in the file
