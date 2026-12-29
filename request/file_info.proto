@@ -30,5 +30,7 @@ message FileInfoResponse {
     FileInfo file_info = 3;
     // Extended file info (WCS, header info)
     map<string, FileInfoExtended> file_info_extended = 4;
+    // The names in `file_info_extended` in the order of the file, because a map has none. The first one is opened if no other is chosen
+    repeated string hdu_order = 5;
     Outcome outcome = 1000;
 }
