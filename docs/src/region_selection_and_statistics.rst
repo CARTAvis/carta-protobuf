@@ -20,7 +20,7 @@ Region analyses
 -  ``statistics``: the statistics that need one pass over the pixels, such as the sum and the mean
 -  ``quantiles``: the median and other statistics that need sorted values
 -  ``spectrum`` and ``quantile_spectrum``: the same statistics for each channel
--  ``histogram``: of one channel, or of all channels
+-  ``histogram``: of one channel, or of all channels. The bins have the same width in the values, or with ``asinh`` in their inverse hyperbolic sine, for a logarithmic axis
 -  ``point``: the value and the spatial profiles of a pixel, or the profile along a line
 
 A region with statistics, a spectrum and a histogram has three analyses. The region is left out for the whole image. The frontend calculates the other statistics from those that it gets, such as the flux density from the sum.

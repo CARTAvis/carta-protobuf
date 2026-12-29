@@ -5,6 +5,14 @@ import "defs.proto";
 import "enums.proto";
 import "selection.proto";
 
+// For a logarithmic axis, also of negative values: linear within about `width` of `center`, and logarithmic farther away
+message AsinhBins {
+    // In the unit of the image, such as the median
+    double center = 1;
+    // In the unit of the image, such as the noise. More than 0
+    double width = 2;
+}
+
 message HistogramSettings {
     // Over all channels, not only those of the plane
     bool is_cube = 1;
@@ -12,6 +20,9 @@ message HistogramSettings {
     optional sfixed32 num_bins = 2;
     // Left out for the range of the values
     DoubleBounds bounds = 3;
+    // The bins have the same width in asinh((value - center) / width), and `bin_width` and `first_bin_center` of the answer are
+    // in it too. `bounds` and the statistics stay in the unit of the image. Left out for bins of the same width in that unit
+    AsinhBins asinh = 4;
 }
 
 message SpatialProfileSettings {
