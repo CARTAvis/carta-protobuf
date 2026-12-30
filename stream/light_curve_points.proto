@@ -25,7 +25,19 @@ message LightCurveImageInfo {
     bool has_value_mask = 7;
 }
 
-// The source at the center of the region
+// The fitted position. It comes once, before the images. Without a time that is bright enough, it is the center of the region
+message LightCurvePosition {
+    // In the pixels of the image of the region
+    DoublePoint position = 1;
+    // How many times it comes from. 0 for the center of the region
+    sfixed32 used_count = 2;
+    // How many times have a source that is bright enough at another place in the region. They are not used
+    sfixed32 other_count = 3;
+    // How far it is from the center of the region, in arcsec. Left out without coordinates of the sky
+    optional double offset = 4;
+}
+
+// The source at the position of the curve
 message PointSourceMeasurement {
     // In Jy, also below 0. Left out if the image does not have what is needed for it, such as the frequency for an image in K
     optional double flux = 1;

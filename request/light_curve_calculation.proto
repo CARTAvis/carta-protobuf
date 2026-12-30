@@ -16,7 +16,8 @@ message LightCurveImage {
     AxisRange times = 3;
 }
 
-// The source has the shape of the beam and is at the center of the region: the middle of the box around it in the pixels of the region.
+// The source has the shape of the beam. It is at the center of the region, the middle of the box around it in the pixels of the region, or where
+// `is_position_fitted` finds it.
 // Only its brightness is fitted. An image fails if its Stokes is a computed one, because that noise is never below 0
 message PointSourceSettings {
     // The pixels that are fitted: up to this distance from the position, in FWHM of the beam in each direction. 0 for 1.5
@@ -25,10 +26,13 @@ message PointSourceSettings {
     bool is_background_fitted = 2;
     // The ring in which the noise is measured, in FWHM of the beam. Left out for 2 to 5
     DoubleBounds noise_ring = 3;
+    // Find the position in the images: one place on the sky for all times, from those where a source in the region is bright enough. It comes as
+    // LightCurvePosition. Not used for a point region, which is the position itself
+    bool is_position_fitted = 4;
 }
 
-// One curve: a region, a way to measure, and one polarization of all images. It is answered by LightCurveImageInfo and LightCurvePoints in
-// any order, and then once by LightCurveCalculationAck, also after a CancelRequest. Nothing of it comes later. The curve is cancelled if one of its
+// One curve: a region, a way to measure, and one polarization of all images. It is answered by LightCurvePosition if the position is fitted,
+// by LightCurveImageInfo and LightCurvePoints in any order, and then once by LightCurveCalculationAck, also after a CancelRequest. Nothing of it comes later. The curve is cancelled if one of its
 // images or the image of the region is closed. Places and masks are those of the time when the request comes. The user sees no change
 message LightCurveCalculation {
     repeated LightCurveImage images = 1;
