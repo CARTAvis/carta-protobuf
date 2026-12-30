@@ -14,6 +14,9 @@ message SetImageView {
     // All tiles in view
     repeated sfixed32 visible_tiles = 4;
     TileCompression compression = 5;
+    // With `new_plane`: the histogram needs the median and the first quartile, also if they have to be calculated from the pixels.
+    // Not used while an animation plays
+    bool needs_quartiles = 6;
 }
 
 // The channel map of one image. Matched images and the layers of a color blending have a map each, and the same position in

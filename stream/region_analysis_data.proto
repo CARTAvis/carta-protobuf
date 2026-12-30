@@ -82,6 +82,10 @@ message LargeHistogram {
     // Whole numbers. They are exact up to 2^53, and JavaScript reads them without a 64-bit integer type
     repeated double bins = 3;
     BasicStatistics statistics = 4;
+    // Of all pixels with a value. Both are there if the bins are fine enough to tell them, or if `needs_quartiles` asked for them and
+    // the pixels were in memory. Otherwise ask with a RegionAnalysis
+    optional double median = 5;
+    optional double q1 = 6;
 }
 
 message PointProfiles {
