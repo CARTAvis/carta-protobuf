@@ -221,6 +221,10 @@ enum CatalogFileType {
     Parquet = 3;
     // A text table with the units and descriptions of its columns, as astropy writes it
     ECSV = 4;
+    // A text table with one line of column names, separated by commas, tabs or semicolons. It has no units
+    CSV = 5;
+    // A text table of IPAC, with the types and units of its columns, such as from IRSA
+    IPAC = 6;
 }
 
 enum ColumnType {
