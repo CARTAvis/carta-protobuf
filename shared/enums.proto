@@ -217,6 +217,10 @@ enum CatalogFileType {
     FITSTable = 0;
     VOTable = 1;
     Unknown = 2;
+    // An Apache Parquet file, such as a source catalog of the Roman telescope
+    Parquet = 3;
+    // A text table with the units and descriptions of its columns, as astropy writes it
+    ECSV = 4;
 }
 
 enum ColumnType {
