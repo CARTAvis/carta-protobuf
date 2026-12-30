@@ -247,6 +247,8 @@ message AnnotationStyle {
     string font = 10;
     // Font size for Text, Compass, Ruler
     sfixed32 font_size = 11;
+    // The space in the middle of a crosshair, in percent of its width, from 10 to 90. 0 for the default of 33
+    sfixed32 point_gap = 12;
 }
 
 message CatalogFileInfo {

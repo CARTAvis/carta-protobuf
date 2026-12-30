@@ -338,6 +338,13 @@ enum PointAnnotationShape {
     DIAMOND_LINED = 5;
     CROSS = 6;
     X = 7;
+    // Four lines around the source, which stay out of its middle. They are along the sides of the screen, also in a rotated image
+    CROSSHAIR = 8;
+    // Two of the lines: those beside this corner
+    CROSSHAIR_UPPER_RIGHT = 9;
+    CROSSHAIR_UPPER_LEFT = 10;
+    CROSSHAIR_LOWER_LEFT = 11;
+    CROSSHAIR_LOWER_RIGHT = 12;
 }
 
 enum TextAnnotationPosition {
