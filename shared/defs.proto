@@ -59,6 +59,17 @@ message FileInfoExtended {
     // frame has the coordinates of the file. Empty if the image has no world coordinates.
     string ast_frame_set = 1000;
     ImageDescription description = 1001;
+    // The metadata of a file whose format keeps them as a tree, such as ASDF and Zarr. The file has no FITS header then, and the backend
+    // makes the header_entries from its metadata. Empty for other files, and for images that a calculation made
+    repeated MetadataEntry metadata = 1002;
+}
+
+// A value, or a group if it has entries
+message MetadataEntry {
+    string name = 1;
+    // As the file writes it. Empty for a group
+    string value = 2;
+    repeated MetadataEntry entries = 3;
 }
 
 message HeaderEntry {
