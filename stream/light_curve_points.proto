@@ -23,11 +23,21 @@ message LightCurveImageInfo {
     bool is_placed_by_pixels = 6;
     // The image has a mask by value. It hides faint pixels, so faint sources seem brighter
     bool has_value_mask = 7;
+    // Where the points of `nearby_regions` were measured, in the pixels of this image and in their order
+    repeated DoublePoint nearby_positions = 9;
 }
 
-// The fitted position. It comes once, before the images. Without a time that is bright enough, it is the center of the region
+// A nearby source. Without a time that is bright enough, it is at the point that was given
+message NearbyPosition {
+    // In the pixels of the image of the region of the curve. Left out if that image cannot show it
+    DoublePoint position = 1;
+    // How many times it comes from. 0 for the point that was given
+    sfixed32 used_count = 2;
+}
+
+// The fitted positions. They come once, before the images. Without a time that is bright enough, the position is the center of the region
 message LightCurvePosition {
-    // In the pixels of the image of the region
+    // In the pixels of the image of the region. Left out for a point region, which is the position itself. Then the next three fields have no meaning
     DoublePoint position = 1;
     // How many times it comes from. 0 for the center of the region
     sfixed32 used_count = 2;
@@ -35,6 +45,8 @@ message LightCurvePosition {
     sfixed32 other_count = 3;
     // How far it is from the center of the region, in arcsec. Left out without coordinates of the sky
     optional double offset = 4;
+    // Of the points of `nearby_regions`, in their order
+    repeated NearbyPosition nearby_sources = 5;
 }
 
 // The source at the position of the curve
