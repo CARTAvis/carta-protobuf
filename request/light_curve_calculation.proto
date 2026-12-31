@@ -35,6 +35,40 @@ message PointSourceSettings {
     repeated RegionShape nearby_regions = 5;
 }
 
+// How the level of the background comes from the pixels around an aperture
+enum BackgroundStatistic {
+    // Without the pixels that are more than 3 standard deviations from it, which are left out again and again, up to 10 times
+    BACKGROUND_MEDIAN = 0;
+    // Of all pixels. For images with few photons, where most pixels have the same value
+    BACKGROUND_MEAN = 1;
+}
+
+// The sum of the pixels in the region. A pixel on the edge counts with the exact part of it that is inside, so the sum differs a little from that of the
+// statistics. In an image with a beam, a point is an ellipse with radii of 1.5 FWHM of the beam. In an image without one, a point is a failure of the image.
+// An image fails if its Stokes is a computed one, because that noise is never below 0
+message ApertureSettings {
+    // The pixels that give the noise and the level of the background: those whose centers are inside. Left out for a ring of 1.5 to 2.5 times the region,
+    // which is wider if it needs that to have the area of 20 beams
+    oneof background_area {
+        // A ring around the region, from `min` to `max` times its size. `min` is at least 1
+        DoubleBounds background_ring = 1;
+        // It has an inside and `reference_file_id`. It stays where it is if the position is fitted
+        RegionShape background_region = 2;
+    }
+    BackgroundStatistic background_statistic = 3;
+    // Take the background out of the sum. Without it, the level is only measured
+    bool is_background_subtracted = 4;
+    // Find the position as for a point source, and move the region there with its middle. Without a beam, a round source is looked for whose FWHM is
+    // the radius of a circle with the area of the region
+    bool is_position_fitted = 5;
+    // The pixels in these regions are not in the background, and are not used to find the position. Those in the aperture count. Each has an inside and
+    // `reference_file_id`. An image fails if it cannot show one of them
+    repeated RegionShape left_out_regions = 6;
+    // Electrons for one unit of the image, for the noise of the photons of the source. Left out if it is not known. Then the error is too small for
+    // a bright source
+    optional double gain = 7;
+}
+
 // One curve: a region, a way to measure, and one polarization of all images. It is answered by LightCurvePosition if the position is fitted,
 // by LightCurveImageInfo and LightCurvePoints in any order, and then once by LightCurveCalculationAck, also after a CancelRequest. Nothing of it comes later. The curve is cancelled if one of its
 // images or the image of the region is closed. Places and masks are those of the time when the request comes. The user sees no change
@@ -46,6 +80,7 @@ message LightCurveCalculation {
     oneof method {
         NoSettings statistics = 3;
         PointSourceSettings point_source = 4;
+        ApertureSettings aperture = 5;
     }
 }
 

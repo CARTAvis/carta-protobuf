@@ -70,6 +70,35 @@ message PointSourceMeasurement {
     double coverage = 9;
 }
 
+// The sum in the region at the position of the curve. If the background is taken out, a point without enough pixels for it is a failure
+message ApertureMeasurement {
+    // In Jy, also below 0. Left out if the image does not have what is needed for it, such as an image in counts
+    optional double flux = 1;
+    // The standard deviation of `flux`: the noise of the pixels, that of the background that was taken out, and with a gain that of the photons. In an
+    // image with a beam, the noise is correlated over it. Without the error of the calibration. Left out if the noise is not known or is 0
+    optional double flux_error = 2;
+    // The same in the unit of the image times pixels
+    double sum = 3;
+    optional double sum_error = 4;
+    // For one pixel, in the unit of the image, also if it was not taken out. This and the next three fields are left out if too few pixels have a value
+    optional double background = 5;
+    optional double background_error = 6;
+    // The standard deviation of the pixels that gave the background, in the unit of the image
+    optional double rms = 7;
+    // More than half of these pixels have the same value, so a median says little
+    bool has_same_values = 8;
+    // How many pixels gave the background, without those that the median leaves out
+    sfixed64 background_pixels = 9;
+    // The ring that was used, in sizes of the region. Left out for a region of the user
+    DoubleBounds background_ring = 10;
+    // Of the pixels of the aperture that have a value, in pixels, with the parts of those on the edge
+    double area = 11;
+    // The middle of the aperture, in the pixels of this image
+    DoublePoint position = 12;
+    // `area` divided by the area of the whole aperture, from 0 to 1. Below 1, the sum is too low
+    double coverage = 13;
+}
+
 message LightCurvePoint {
     // The place on the time axis of the file, from 0, and not the place in `times`. 0 for an image without one
     sfixed32 time_index = 1;
@@ -80,6 +109,7 @@ message LightCurvePoint {
     oneof result {
         BasicStatistics statistics = 4;
         PointSourceMeasurement point_source = 5;
+        ApertureMeasurement aperture = 6;
     }
 }
 
