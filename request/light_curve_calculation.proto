@@ -29,6 +29,10 @@ message PointSourceSettings {
     // Find the position in the images: one place on the sky for all times, from those where a source in the region is bright enough. It comes as
     // LightCurvePosition. Not used for a point region, which is the position itself
     bool is_position_fitted = 4;
+    // What is near the source and does not belong to it. A point is another source with the shape of the beam, which is fitted together with this one.
+    // The pixels of an area are left out. Neither is in the noise. Each region has `reference_file_id`, which can be another image than that of the
+    // curve. A point without a value in the image is not used. An image fails if it cannot show one of the regions
+    repeated RegionShape nearby_regions = 5;
 }
 
 // One curve: a region, a way to measure, and one polarization of all images. It is answered by LightCurvePosition if the position is fitted,
