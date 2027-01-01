@@ -16,6 +16,9 @@ message CatalogFilterRequest {
     sfixed32 region_id = 8;
     string sort_column = 9;
     SortingType sorting_type = 10;
+    // Only these rows, by their places after the filters and the sorting, in ascending order. The places count from 0. The subset
+    // and its end index then count in this list. Places past the last row are left out. Empty for all rows.
+    repeated int32 rows = 1000;
 }
 
 message CatalogFilterResponse {
