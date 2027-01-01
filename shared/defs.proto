@@ -52,8 +52,8 @@ message FileInfoExtended {
     // Header entries from header string or attributes
     repeated HeaderEntry header_entries = 7;
     repeated HeaderEntry computed_entries = 8;
-    // Axes numbers for directions, spectral, and stokes
-    AxesNumbers axes_numbers = 9;
+    // axes_numbers. The axes are in the description
+    reserved 9;
     // The world coordinates as an AST FrameSet in the native text of AST. The base frame has the pixel
     // axes of the file in the order of the file, and the center of the first pixel is at 1. The current
     // frame has the coordinates of the file. Empty if the image has no world coordinates.
@@ -150,19 +150,6 @@ message ImageDescription {
     bool has_observer_position = 12;
     // What the axes are used for in this image. FileInfoResponse has what OpenFile uses without a selection
     ImageAxesSelection selected_axes = 13;
-}
-
-message AxesNumbers {
-    // Spatial X axis number
-    sfixed32 spatial_x = 1;
-    // Spatial Y axis number
-    sfixed32 spatial_y = 2;
-    // Spectral axis number
-    sfixed32 spectral = 3;
-    // Stokes axis number
-    sfixed32 stokes = 4;
-    // Depth axis is non-render axis that is not stokes (if any)
-    sfixed32 depth = 5;
 }
 
 message IntBounds {
