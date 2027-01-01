@@ -40,6 +40,19 @@ message FileInfoResponse {
 // An image that is in the file, but cannot be opened
 message UnreadableImage {
     string name = 1;
-    // Why it cannot be opened, for the user
+    // Why exactly it cannot be opened. The interface shows `kind`, and this as a detail
     string reason = 2;
+    UnreadableKind kind = 3;
+}
+
+// The general reason why an image cannot be opened
+enum UnreadableKind {
+    // None of the others
+    UNREADABLE_OTHER = 0;
+    // The file is fine, but the backend does not support what the image has, such as complex numbers or a compression
+    UNREADABLE_NOT_SUPPORTED = 1;
+    // The file is too short, or its header or metadata are wrong
+    UNREADABLE_DAMAGED = 2;
+    // The pixels are in other files, which the backend does not open
+    UNREADABLE_IN_OTHER_FILES = 3;
 }
