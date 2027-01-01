@@ -41,4 +41,8 @@ message RegisterViewerAck {
     string server_name = 1000;
     // Version of the server, such as "7.0.0"
     string server_version = 1001;
+    // Stands for this computer and its top-level folder. It stays the same after a restart, so that the frontend
+    // opens a session that it kept only with the files that it was made with. It does not show the name of the
+    // computer or the folder. Empty if the backend cannot tell
+    string files_id = 1002;
 }

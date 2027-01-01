@@ -33,4 +33,13 @@ message FileInfoResponse {
     // The names in `file_info_extended` in the order of the file, because a map has none. The first one is opened if no other is chosen
     repeated string hdu_order = 5;
     Outcome outcome = 1000;
+    // The images of the file that cannot be opened, in the order of the file. Empty if the backend does not know of any
+    repeated UnreadableImage unreadable_images = 1001;
+}
+
+// An image that is in the file, but cannot be opened
+message UnreadableImage {
+    string name = 1;
+    // Why it cannot be opened, for the user
+    string reason = 2;
 }
