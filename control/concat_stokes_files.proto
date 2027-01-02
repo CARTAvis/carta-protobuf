@@ -9,12 +9,11 @@ import "outcome.proto";
 // Requests to concatenate individual stokes images as one and open it.
 // Backend responds with CONCAT_STOKES_FILES_ACK
 message ConcatStokesFiles {
+    reserved 3;
     // Stokes files to be concatenated
     repeated StokesFile stokes_files = 1;
     // File ID for the concatenate image
     sfixed32 file_id = 2;
-    // The render mode to use. Additional modes will be added in subsequent versions.
-    RenderMode render_mode = 3;
 }
 
 message StokesFile {

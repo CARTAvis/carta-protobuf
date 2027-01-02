@@ -15,6 +15,7 @@ message MomentOutput {
 }
 
 message MomentCalculation {
+    reserved 7;
     ImageSelection selection = 1;
     repeated MomentOutput outputs = 2;
     MomentAxis axis = 3;
@@ -23,8 +24,6 @@ message MomentCalculation {
     repeated DoubleBounds pixel_ranges = 5;
     // In Hz. Left out for that of the image
     optional double rest_freq = 6;
-    // Only for the names of the images
-    bool keep = 7;
 }
 
 message MomentImage {

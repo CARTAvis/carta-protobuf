@@ -55,7 +55,7 @@ message ImagePlane {
     sfixed32 file_id = 1;
     sfixed32 channel = 2;
     StokesSelection stokes = 3;
-    // Needed in each request. The backend keeps no masks and no places
+    // Needed in each request. The backend keeps no masks and no places. A calculation that runs keeps those of its request
     ImagePixels pixels = 4;
 }
 

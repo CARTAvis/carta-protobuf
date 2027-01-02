@@ -7,12 +7,9 @@ import "defs.proto";
 // SET_CONTOUR_PARAMETERS
 // Sets the contour parameters for a file
 message SetContourParameters {
+    reserved 2, 3, 10;
     // The file ID that the contour corresponds to
     fixed32 file_id = 1;
-    // The file ID of the reference image that the contour vertices should be mapped to
-    fixed32 reference_file_id = 2;
-    // The XY bounds corresponding to the image data in pixel coordinates
-    ImageBounds image_bounds = 3;
     // Contour levels
     repeated double levels = 4;
     // Pre-contouring smoothing mode
@@ -26,8 +23,6 @@ message SetContourParameters {
     int32 compression_level = 8;
     // Size of contour chunks, in number of vertices. If this is set to zero, partial contour results are not used
     int32 contour_chunk_size = 9;
-    // Channel range for channel map
-    IntBounds channel_range = 10;
     // Chosen by the frontend, another one for each message. Each message gets at least one PartOfResult with this ID and an outcome,
     // also if there is nothing to draw or the contours are cleared
     fixed32 settings_id = 11;

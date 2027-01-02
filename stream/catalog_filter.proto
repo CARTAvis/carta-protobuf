@@ -6,14 +6,12 @@ import "defs.proto";
 import "outcome.proto";
 
 message CatalogFilterRequest {
-    reserved 6;
+    reserved 6 to 8;
     sfixed32 file_id = 1;
     repeated int32 column_indices = 2;
     repeated FilterConfig filter_configs = 3;
     sfixed32 subset_data_size = 4;
     sfixed32 subset_start_index = 5;
-    sfixed32 image_file_id = 7;
-    sfixed32 region_id = 8;
     string sort_column = 9;
     SortingType sorting_type = 10;
     // Only these rows, by their places after the filters and the sorting, in ascending order. The places count from 0. The subset
@@ -22,9 +20,8 @@ message CatalogFilterRequest {
 }
 
 message CatalogFilterResponse {
+    reserved 2, 3;
     sfixed32 file_id = 1;
-    sfixed32 image_file_id = 2;
-    sfixed32 region_id = 3;
     map<fixed32, ColumnData> columns= 4;
     sfixed32 subset_data_size = 5;
     sfixed32 subset_end_index = 6;

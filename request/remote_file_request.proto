@@ -5,13 +5,11 @@ import "open_file.proto";
 import "outcome.proto";
 
 message RemoteFileRequest {
-  reserved 7, 8, 9, 11;
+  reserved 3, 7 to 9, 11;
   // File ID
   sfixed32 file_id = 1;
   // ID or keyword identifying the HiPS to use
   string hips = 2;
-  // The WCS definition of the cutout, defined as a key-value dictionary JSON string
-  string wcs = 3;
   // Width in pixels of the output image
   int32 width = 4;
   // Height in pixels of the output image

@@ -8,11 +8,10 @@ import "selection.proto";
 
 // One image of a curve. It gives one point, or one for each place in `times`
 message LightCurveImage {
+    reserved 2;
     // The Stokes is that of this file. The channel is not used if `times` is on the channel axis
     ImagePlane plane = 1;
-    // The places on the axes that are not shown. An axis that is left out stays where the image shows it when the request comes
-    repeated AxisPosition positions = 2;
-    // The time axis, and the places to measure. Left out for an image without one. It is an error if the axis is shown or in `positions`
+    // The time axis, and the places to measure. Left out for an image without one. It is an error if the axis is shown, or has a place in the pixels of `plane`
     AxisRange times = 3;
 }
 
@@ -71,7 +70,7 @@ message ApertureSettings {
 
 // One curve: a region, a way to measure, and one polarization of all images. It is answered by LightCurvePosition if the position is fitted,
 // by LightCurveImageInfo and LightCurvePoints in any order, and then once by LightCurveCalculationAck, also after a CancelRequest. Nothing of it comes later. The curve is cancelled if one of its
-// images or the image of the region is closed. Places and masks are those of the time when the request comes. The user sees no change
+// images or the image of the region is closed. The user sees no change
 message LightCurveCalculation {
     repeated LightCurveImage images = 1;
     // It always has `reference_file_id`. It has an inside, or is a point. The backend finds its place on the sky in each image. If neither image has coordinates of the sky,

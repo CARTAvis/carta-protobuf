@@ -121,7 +121,7 @@ Contours and vectors come after the tiles of a channel, in frames of their own. 
 Animation
 ~~~~~~~~~
 
-The frontend starts an animation with :carta:ref:`START_ANIMATION`. This message has the first, the last and the starting frame, the step, the frame rate, the matched images, and the tiles in view. The backend answers with :carta:ref:`START_ANIMATION_ACK`, and then sends a frame for each step at a regular interval. A frame has the data of all images that are shown: tiles, histograms, contours and vectors. The live analyses of the images are updated too. They can leave out channels if they are slower than the animation.
+The frontend starts an animation with :carta:ref:`START_ANIMATION`. This message has the images that take part, each with its places at the steps and its tiles in view, the number of steps, the first step, and the frame rate. The backend answers with :carta:ref:`START_ANIMATION_ACK`, and then sends a frame for each step at a regular interval. A frame has the data of all images that are shown: tiles, histograms, contours and vectors. The live analyses of the images are updated too. They can leave out channels if they are slower than the animation.
 
 The frontend sends :carta:ref:`FRAME_RECEIVED` when it is done with a frame. This keeps the backend from sending frames faster than the frontend can show them. The message also confirms the earlier frames of the same animation.
 

@@ -3,7 +3,7 @@ package CARTA;
 
 enum EventType {
     // The numbers of removed messages. A backend answers one of them with an error
-    reserved 6 to 12, 14, 22 to 23, 25 to 27, 29 to 31, 47 to 49, 61 to 64, 71 to 72, 75 to 80, 83 to 86, 90;
+    reserved 6 to 12, 14, 22, 23, 25 to 27, 29 to 31, 47 to 49, 61 to 64, 71, 72, 75 to 80, 83 to 86, 90, 1019 to 1022;
     EMPTY_EVENT = 0;
     REGISTER_VIEWER = 1;
     FILE_LIST_REQUEST = 2;
@@ -68,10 +68,6 @@ enum EventType {
     PLANE_HISTOGRAM = 1016;
     SAVE_CATALOG_FILE = 1017;
     SAVE_CATALOG_FILE_ACK = 1018;
-    SET_IMAGE_MASK = 1019;
-    SET_IMAGE_MASK_ACK = 1020;
-    SET_AXIS_POSITIONS = 1021;
-    SET_AXIS_POSITIONS_ACK = 1022;
     LIGHT_CURVE_CALCULATION = 1023;
     LIGHT_CURVE_CALCULATION_ACK = 1024;
     LIGHT_CURVE_IMAGE_INFO = 1025;
@@ -100,15 +96,10 @@ enum FileType {
     ASDF = 8;
 }
 
-enum RenderMode {
-    RASTER = 0;
-    CONTOUR = 1;
-}
-
 enum CompressionType {
+    reserved 2;
     NONE = 0;
     ZFP = 1;
-    SZ = 2;
 }
 
 enum RegionType {
@@ -139,6 +130,7 @@ enum SmoothingMode {
 }
 
 enum StatsType {
+    reserved 11 to 18;
     NumPixels = 0;
     NanCount = 1;
     Sum = 2;
@@ -150,14 +142,6 @@ enum StatsType {
     Min = 8;
     Max = 9;
     Extrema = 10;
-    Blc = 11;
-    Trc = 12;
-    MinPos = 13;
-    MaxPos = 14;
-    Blcf = 15;
-    Trcf = 16;
-    MinPosf = 17;
-    MaxPosf = 18;
     Median = 19;
     MedAbsDevMed = 20;
     Quartile = 21;
@@ -192,22 +176,18 @@ enum ClientFeatureFlags {
 
 enum ServerFeatureFlags {
     SERVER_FEATURE_NONE = 0;
-    SZ_COMPRESSION = 1;
-    HEVC_COMPRESSION = 2;
-    NVENC_COMPRESSION = 4;
     // Disables write requests, including saving files, exporting regions, and writing preferences and layouts files.
     READ_ONLY = 8;
-    reserved 16, 32;
+    reserved 1, 2, 4, 16, 32;
     SCRIPTING = 64;
 }
 
 enum FileFeatureFlags {
+    reserved 8, 16;
     FILE_FEATURE_NONE = 0;
     ROTATED_DATASET = 1;
     CHANNEL_HISTOGRAMS = 2;
     CUBE_HISTOGRAMS = 4;
-    CHANNEL_STATS = 8;
-    MEAN_IMAGE = 16;
     MIP_DATASET = 32;
 }
 

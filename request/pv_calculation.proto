@@ -9,11 +9,11 @@ import "region_analysis_data.proto";
 import "selection.proto";
 
 message PvCalculation {
+    reserved 4;
     // `region` is the line or polyline
     ImageSelection selection = 1;
     sfixed32 width = 2;
     bool reverse = 3;
-    bool keep = 4;
     sfixed32 output_file_id = 5;
     // The name of the image, chosen by the frontend
     string name = 6;

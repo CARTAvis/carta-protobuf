@@ -7,10 +7,9 @@ import "defs.proto";
 // SET_VECTOR_OVERLAY_PARAMETERS
 // Sets the overlay parameters for a file
 message SetVectorOverlayParameters {
+  reserved 3;
   // The file ID that the overlay corresponds to
   fixed32 file_id = 1;
-  // The XY bounds corresponding to the image data in pixel coordinates. Currently unused
-  ImageBounds image_bounds = 3;
   // Block smoothing factor to use. Must be an integer, corresponds to the ``mip`` coordinate.
   fixed32 smoothing_factor = 4;
   // Whether to use fractional polarization intensity

@@ -47,13 +47,11 @@ message FileInfoExtended {
     sfixed32 depth = 4;
     // Number of Stokes parameters
     sfixed32 stokes = 5;
-    // List of Stokes parameters contained in the file (if applicable). For files that do not explicitly specify Stokes files, this will be blank.
-    repeated string stokes_vals = 6;
     // Header entries from header string or attributes
     repeated HeaderEntry header_entries = 7;
     repeated HeaderEntry computed_entries = 8;
-    // axes_numbers. The axes are in the description
-    reserved 9;
+    // The names of the Stokes and the numbers of the axes. Both are in the description
+    reserved 6, 9;
     // The world coordinates as an AST FrameSet in the native text of AST. The base frame has the pixel
     // axes of the file in the order of the file, and the center of the first pixel is at 1. The current
     // frame has the coordinates of the file. Empty if the image has no world coordinates.
@@ -167,11 +165,6 @@ message ImageBounds {
     sfixed32 x_max = 2;
     sfixed32 y_min = 3;
     sfixed32 y_max = 4;
-}
-
-message AnimationFrame {
-    sfixed32 channel = 1;
-    sfixed32 stokes = 2;
 }
 
 message SpatialProfile {
@@ -292,10 +285,6 @@ message FilterConfig {
     // `value` and `secondary_value` if these are left out
     optional string whole_value = 1000;
     optional string whole_secondary_value = 1001;
-}
-
-message MatchedFrameList {
-    repeated float frame_numbers = 1;
 }
 
 // describe each beam for multi-beam images
