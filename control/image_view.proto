@@ -17,6 +17,10 @@ message SetImageView {
     // With `new_plane`: the histogram needs the median and the first quartile, also if they have to be calculated from the pixels.
     // Not used while an animation plays
     bool needs_quartiles = 6;
+    // While a step of an animation waits for its results: the plane that the frontend still shows, as the end of the step before named
+    // it. Then `new_tiles` and `visible_tiles` are of this plane, and there is no `new_plane`. The image and the later steps do not change.
+    // ERROR_CANCELLED if the next step ends first, or if this is another plane
+    ImagePlane shown_plane = 7;
 }
 
 // The channel map of one image. Matched images and the layers of a color blending have a map each, and the same position in
