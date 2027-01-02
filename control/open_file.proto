@@ -2,7 +2,6 @@ syntax = "proto3";
 package CARTA;
 
 import "defs.proto";
-import "enums.proto";
 import "outcome.proto";
 import "selection.proto";
 
@@ -44,12 +43,9 @@ message FirstView {
 // OPEN_FILE_ACK
 // Response for OPEN_FILE. Also supplies file information
 message OpenFileAck {
-    // Defines whether OPEN_FILE was successful
-    bool success = 1;
+    reserved 1, 3;
     // Which file slot the file was loaded into (when viewing multiple files)
     sfixed32 file_id = 2;
-    // Error message (if applicable)
-    string message = 3;
     // Basic file info (type, size)
     FileInfo file_info = 4;
     // Extended file info (WCS, header info)

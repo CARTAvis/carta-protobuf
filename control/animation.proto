@@ -1,7 +1,6 @@
 syntax = "proto3";
 package CARTA;
 
-import "defs.proto";
 import "outcome.proto";
 import "selection.proto";
 
@@ -55,11 +54,7 @@ message StartAnimation {
 // START_ANIMATION_ACK
 // Response for START_ANIMATION
 message StartAnimationAck {
-    reserved 3;
-    // Defines whether START_ANIMATION was successful
-    bool success = 1;
-    // Error message (if applicable)
-    string message = 2;
+    reserved 1 to 3;
     Outcome outcome = 1000;
 }
 

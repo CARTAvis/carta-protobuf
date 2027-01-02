@@ -22,10 +22,7 @@ message FileInfoRequest {
 // Response for FILE_INFO_REQUEST.
 // Gives information on the requested file
 message FileInfoResponse {
-    // Defines whether the FILE_INFO_REQUEST was successful
-    bool success = 1;
-    // Error message (if applicable)
-    string message = 2;
+    reserved 1, 2;
     // Basic file info (type, size)
     FileInfo file_info = 3;
     // Extended file info (WCS, header info)

@@ -12,12 +12,10 @@ message CatalogListRequest {
 }
 
 message CatalogListResponse {
-    bool success = 1;
-    string message = 2;
+    reserved 1, 2, 7;
     string directory = 3;
     string parent = 4;
     repeated CatalogFileInfo files = 5;
     repeated DirectoryInfo subdirectories = 6;
-    bool cancel = 7;
     Outcome outcome = 1000;
 }

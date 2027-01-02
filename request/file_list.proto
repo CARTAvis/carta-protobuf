@@ -19,10 +19,7 @@ message FileListRequest {
 // Response for FILE_LIST_REQUEST.
 // Gives a list of available files, as well as subdirectories. If FileListFilterMode is set to AllFiles, the file types of files and the item counts of subdirectories will not be included, and CASA files will be treated as subdirectories. If FileListFilterMode is set to AllFiles and the requested directory is a CASA file, the list of files will contain only the file itself, and the list of subdirectories will be empty.
 message FileListResponse {
-    // Defines whether the FILE_LIST_REQUEST was successful
-    bool success = 1;
-    // Error message (if applicable)
-    string message = 2;
+    reserved 1, 2, 7;
     // Directory of listing
     string directory = 3;
     // Directory parent (null/empty if top-level)
@@ -31,6 +28,5 @@ message FileListResponse {
     repeated FileInfo files = 5;
     // List of subdirectories with modification dates. If FileListFilterMode is not AllFiles, item counts are also included.
     repeated DirectoryInfo subdirectories = 6;
-    bool cancel = 7;
     Outcome outcome = 1000;
 }

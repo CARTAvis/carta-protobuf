@@ -29,13 +29,8 @@ message ExportRegion {
 // EXPORT_REGION_ACK
 // Response for EXPORT_REGION to indicate success and file contents if on client.
 message ExportRegionAck {
-    // Defines whether EXPORT_REGION was successful
-    bool success = 1;
-    // Error message (if applicable)
-    string message = 2;
+    reserved 1, 2, 4;
     // File contents for client export (one line per string)
     repeated string contents = 3;
-    // Request for overwrite confirmation
-    bool overwrite_confirmation_required = 4;
     Outcome outcome = 1000;
 }

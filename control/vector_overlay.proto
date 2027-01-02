@@ -2,7 +2,6 @@ syntax = "proto3";
 package CARTA;
 
 import "enums.proto";
-import "defs.proto";
 
 // SET_VECTOR_OVERLAY_PARAMETERS
 // Sets the overlay parameters for a file

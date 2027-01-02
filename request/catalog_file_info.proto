@@ -10,8 +10,7 @@ message CatalogFileInfoRequest {
 }
 
 message CatalogFileInfoResponse {
-    bool success = 1;
-    string message = 2;
+    reserved 1, 2;
     CatalogFileInfo file_info = 3;
     repeated CatalogHeader headers = 4;
     Outcome outcome = 1000;

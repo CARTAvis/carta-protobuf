@@ -1,7 +1,6 @@
 syntax = "proto3";
 package CARTA;
 
-import "defs.proto";
 import "selection.proto";
 
 // CONTOUR_IMAGE_DATA:

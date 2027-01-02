@@ -19,10 +19,7 @@ message RegionListRequest {
 // Response for REGION_LIST_REQUEST.
 // Gives a list of available region files (and their types), as well as subdirectories
 message RegionListResponse {
-    // Defines whether the REGION_LIST_REQUEST was successful
-    bool success = 1;
-    // Error message (if applicable)
-    string message = 2;
+    reserved 1, 2, 7;
     // Directory of listing
     string directory = 3;
     // Directory parent (null/empty if top-level)
@@ -31,6 +28,5 @@ message RegionListResponse {
     repeated FileInfo files = 5;
     // List of available subdirectories, with number of items and modified date
     repeated DirectoryInfo subdirectories = 6;
-    bool cancel = 7;
     Outcome outcome = 1000;
 }

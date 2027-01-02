@@ -31,7 +31,7 @@ CARTA version 7
 
        Removed ``required_tiles`` from :carta:ref:`StartAnimation`, ``regions`` and ``region_styles`` from :carta:ref:`ImportRegionAck`, ``region_styles`` from :carta:ref:`ExportRegion`, ``region_id`` from :carta:ref:`SaveFile`, ``image_bounds``, ``image_file_id`` and ``region_id`` from :carta:ref:`CatalogFilterRequest`, and ``file_id``, ``channel``, ``stokes``, ``sync_id`` and ``animation_id`` from :carta:ref:`RasterTileData` message.
 
-       Removed the single steps, frames and tiles of :carta:ref:`StartAnimation`, all fields of :carta:ref:`StopAnimation`, ``render_mode`` from :carta:ref:`OpenFile` and :carta:ref:`ConcatStokesFiles`, ``reference_file_id`` and ``image_bounds`` from the contour and vector messages, the channel and the Stokes from :carta:ref:`ContourImageData` and :carta:ref:`VectorOverlayTileData`, ``api_key`` from :carta:ref:`RegisterViewer`, ``stokes_vals`` from :carta:ref:`FileInfoExtended`, ``wcs`` from :carta:ref:`RemoteFileRequest`, and values of enums that nothing uses.
+       Removed the single steps, frames and tiles of :carta:ref:`StartAnimation`, all fields of :carta:ref:`StopAnimation`, ``render_mode`` from :carta:ref:`OpenFile` and :carta:ref:`ConcatStokesFiles`, ``reference_file_id`` and ``image_bounds`` from the contour and vector messages, the channel and the Stokes from :carta:ref:`ContourImageData` and :carta:ref:`VectorOverlayTileData`, ``api_key`` from :carta:ref:`RegisterViewer`, ``stokes_vals`` from :carta:ref:`FileInfoExtended`, ``wcs`` from :carta:ref:`RemoteFileRequest`, and values of enums that nothing uses. Removed ``success``, ``message``, ``cancel`` and ``overwrite_confirmation_required`` from the answers that have ``outcome``.
 
 CARTA version 6
 ~~~~~~~~~~~~~~~

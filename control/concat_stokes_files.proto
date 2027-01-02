@@ -28,10 +28,7 @@ message StokesFile {
 }
 
 message ConcatStokesFilesAck {
-    // Concatenation is successful or not
-    bool success = 1;
-    // Error message if not successful
-    string message = 2;
+    reserved 1, 2;
     // Open file acknowledgement for the concatenate file
     OpenFileAck open_file_ack = 3;
     Outcome outcome = 1000;

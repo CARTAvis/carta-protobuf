@@ -2,7 +2,6 @@ syntax = "proto3";
 package CARTA;
 
 import "enums.proto";
-import "defs.proto";
 
 // SET_CONTOUR_PARAMETERS
 // Sets the contour parameters for a file

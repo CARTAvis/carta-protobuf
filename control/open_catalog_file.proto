@@ -12,8 +12,7 @@ message OpenCatalogFile {
 }
 
 message OpenCatalogFileAck {
-    bool success = 1;
-    string message = 2;
+    reserved 1, 2;
     sfixed32 file_id = 3;
     CatalogFileInfo file_info = 4;
     sfixed32 data_size = 5;

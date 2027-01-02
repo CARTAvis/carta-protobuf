@@ -24,11 +24,7 @@ message ImportRegion {
 // IMPORT_REGION_ACK
 // Response for IMPORT_REGION. Also supplies region properties
 message ImportRegionAck {
-    reserved 3, 4;
-    // Defines whether IMPORT_REGION was successful
-    bool success = 1;
-    // Error message (if applicable)
-    string message = 2;
+    reserved 1 to 4;
     Outcome outcome = 1000;
     repeated StyledRegion styled_regions = 1001;
 }

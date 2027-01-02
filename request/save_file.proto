@@ -34,10 +34,7 @@ message SaveFile {
 }
 
 message SaveFileAck {
+    reserved 2 to 4;
     sfixed32 file_id = 1;
-    bool success = 2;
-    string message = 3;
-    // Request for overwrite confirmation
-    bool overwrite_confirmation_required = 4;
     Outcome outcome = 1000;
 }
