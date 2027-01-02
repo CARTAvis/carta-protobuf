@@ -27,6 +27,8 @@ message SaveFile {
     // The places to save on the axes that are neither shown nor stepped through, such as time. An axis that is left out is saved whole.
     // The axes of the new file have the order of the image file, whatever they are used for
     repeated AxisRange axis_ranges = 12;
+    // Needed in each request. Only the masks: the places are those of `axis_ranges`, and it is an error if `positions` has any
+    ImagePixels pixels = 13;
     // Left out for the whole image
     RegionShape region = 1000;
 }
