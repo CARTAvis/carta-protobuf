@@ -79,7 +79,8 @@ message TileCompression {
 // Where a message belongs in a result that comes in parts: the contours of one level, or the vectors
 message PartOfResult {
     ImagePlane plane = 1;
-    // 0 starts anew: the frontend removes what it has
+    // 0 starts anew: the frontend removes what it has. A message without data and with a progress between 0 and 1 removes nothing. It only
+    // tells the progress, and has the number of the next part
     sfixed32 part = 2;
     bool is_last = 3;
     // After a failure, the frontend removes the parts that it has
