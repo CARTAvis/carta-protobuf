@@ -28,6 +28,7 @@ message PlayedImage {
     // With PLAY_OTHER_AXIS: the axis in the order of the file, from 0. It is not in the positions of `plane`
     sfixed32 file_axis = 3;
     // The image goes to places[i] at the step steps[i], and stays there until its next one. The steps rise.
+    // A place on the Stokes axis is its index in the file, or the number of a computed Stokes such as Ptotal
     // Without `steps`, there is one place for each step
     repeated sfixed32 places = 4;
     repeated sfixed32 steps = 5;

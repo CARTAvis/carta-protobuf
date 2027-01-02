@@ -27,7 +27,8 @@ message OpenFile {
     // Left out for the usual use of the axes: the sky is shown, and the user steps through the spectral axis
     ImageAxesSelection axes = 8;
     // Left out if the image is not shown at once. After OPEN_FILE_ACK, the backend sends a frame with the request ID of this message: the
-    // whole image, at the coarsest mip that fills the view. The file ID of the plane is not used
+    // whole image, at the mip (a power of 2) nearest to the number of image pixels for each pixel of the view. The file ID of the plane
+    // is not used
     FirstView first_view = 9;
 }
 
