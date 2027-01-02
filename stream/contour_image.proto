@@ -31,6 +31,7 @@ message ContourSet {
     bytes raw_coordinates = 3;
     bytes raw_start_indices = 4;
     int32 uncompressed_coordinates_size = 5;
-    // Replaces `progress` of the message
+    // Replaces `progress` of the message. Settings without contours are answered with one set that has level 0 and no coordinates, so
+    // only `settings_id` says what it answers
     PartOfResult part = 1000;
 }
