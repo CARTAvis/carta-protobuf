@@ -4,6 +4,7 @@ package CARTA;
 import "defs.proto";
 import "enums.proto";
 import "outcome.proto";
+import "selection.proto";
 
 // OPEN_FILE:
 // Requests the opening of a specific file.
@@ -25,6 +26,19 @@ message OpenFile {
     bool support_aips_beam = 7;
     // Left out for the usual use of the axes: the sky is shown, and the user steps through the spectral axis
     ImageAxesSelection axes = 8;
+    // Left out if the image is not shown at once. After OPEN_FILE_ACK, the backend sends a frame with the request ID of this message: the
+    // whole image, at the coarsest mip that fills the view. The file ID of the plane is not used
+    FirstView first_view = 9;
+}
+
+message FirstView {
+    ImagePlane plane = 1;
+    // Of the view, in pixels of the screen
+    sfixed32 width = 2;
+    sfixed32 height = 3;
+    TileCompression compression = 4;
+    // As in SetImageView
+    bool needs_quartiles = 5;
 }
 
 // OPEN_FILE_ACK

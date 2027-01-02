@@ -28,4 +28,7 @@ message SetContourParameters {
     int32 contour_chunk_size = 9;
     // Channel range for channel map
     IntBounds channel_range = 10;
+    // Chosen by the frontend, another one for each message. Each message gets at least one PartOfResult with this ID and an outcome,
+    // also if there is nothing to draw or the contours are cleared
+    fixed32 settings_id = 11;
 }

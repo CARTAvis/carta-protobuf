@@ -38,6 +38,9 @@ message SetChannelMapView {
     // backend sends them for all visible channels without a new view
     repeated sfixed32 new_contour_channels = 11;
     repeated sfixed32 new_vector_channels = 12;
+    // Of all panels
+    StokesSelection stokes = 13;
+    ImagePixels pixels = 14;
 }
 
 enum FrameContent {
@@ -56,6 +59,8 @@ message FramePlane {
     // How many tiles were asked for. 0 is possible, such as for a hidden matched image or for one that the client has already
     sfixed32 tile_count = 3;
     FrameContent content = 4;
+    // Left out for a plane without a beam
+    optional Beam beam = 5;
 }
 
 // Before and after the tiles, histograms, contours and vectors of one step. All of them have the same frame ID. Each start has
@@ -66,6 +71,8 @@ message FrameSync {
     fixed32 frame_id = 1;
     repeated FramePlane planes = 2;
     bool is_end = 3;
+    // While an animation plays: the step, from 0. One plane can be at two steps
+    optional sfixed32 step = 4;
 }
 
 // Sent when the frontend is done with a frame of an animation or of a channel map, also with one that has no tiles or that it

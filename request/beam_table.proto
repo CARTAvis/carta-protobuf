@@ -1,0 +1,20 @@
+syntax = "proto3";
+package CARTA;
+
+import "defs.proto";
+import "outcome.proto";
+import "selection.proto";
+
+// BEAM_TABLE_REQUEST:
+// Asks for the beams of all channels and Stokes at the places of `pixels`. OpenFileAck has those at the first places.
+// Backend responds with BEAM_TABLE_RESPONSE
+message BeamTableRequest {
+    sfixed32 file_id = 1;
+    ImagePixels pixels = 2;
+}
+
+// BEAM_TABLE_RESPONSE:
+message BeamTableResponse {
+    Outcome outcome = 1;
+    repeated Beam beam_table = 2;
+}

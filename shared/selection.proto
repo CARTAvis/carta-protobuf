@@ -26,10 +26,37 @@ message StokesSelection {
     }
 }
 
+// Hides pixels by their value. A hidden pixel is NaN in everything that is made from the open image: tiles, histograms,
+// statistics, profiles, contours, vectors, moments, PV images, fits and saved files. The file itself does not change
+message MaskRange {
+    // The mask is only for this Stokes. The values of a computed Stokes are compared after the calculation, from
+    // I, Q, U and V without their masks
+    // Vectors that are computed from Q and U are left out where the polarized intensity or the angle that they show is hidden
+    StokesSelection stokes = 1;
+    // In the unit of the image. Both are included in the range, and compared with all digits of the file. Left out for no limit
+    optional double min = 2;
+    optional double max = 3;
+    // Hides the pixels in the range, and not those outside
+    bool is_inside_hidden = 4;
+}
+
+// The pixels of an open image: its file with these masks, at these places of the axes that are not shown
+message ImagePixels {
+    // Chosen by the frontend: one tag for each set of masks and places of an image. The backend only sends it back.
+    // In an answer, only the tag is filled, and while an animation plays along another axis, the place on that axis
+    fixed32 tag = 1;
+    // At most one for each Stokes. Empty for an image without a mask
+    repeated MaskRange masks = 2;
+    // An axis that is left out is at its first place. It is an error if the axis is shown, or is the one of the channels
+    repeated AxisPosition positions = 3;
+}
+
 message ImagePlane {
     sfixed32 file_id = 1;
     sfixed32 channel = 2;
     StokesSelection stokes = 3;
+    // Needed in each request. The backend keeps no masks and no places
+    ImagePixels pixels = 4;
 }
 
 // What a calculation over channels reads
@@ -40,6 +67,8 @@ message ImageSelection {
     StokesSelection stokes = 3;
     // Left out for the whole image
     RegionShape region = 4;
+    // Needed in each request
+    ImagePixels pixels = 5;
 }
 
 message TileCompression {
@@ -57,4 +86,6 @@ message PartOfResult {
     Outcome outcome = 4;
     // 0 outside of an animation
     fixed32 frame_id = 5;
+    // Of the settings that the contours or vectors are made with
+    fixed32 settings_id = 6;
 }

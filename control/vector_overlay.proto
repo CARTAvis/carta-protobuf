@@ -33,4 +33,7 @@ message SetVectorOverlayParameters {
   float compression_quality = 13;
   // Polarization type for threshold which is PolarizationType:I or PolarizationType:Plinear
   PolarizationType threshold_option = 14;
+  // Chosen by the frontend, another one for each message. Each message gets at least one PartOfResult with this ID and an outcome,
+  // also if there is nothing to draw or the vectors are cleared
+  fixed32 settings_id = 15;
 }

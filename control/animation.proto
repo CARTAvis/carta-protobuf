@@ -5,6 +5,36 @@ import "defs.proto";
 import "outcome.proto";
 import "selection.proto";
 
+enum AnimationAxis {
+    PLAY_CHANNELS = 0;
+    PLAY_STOKES = 1;
+    // Another axis of the file, such as the time
+    PLAY_OTHER_AXIS = 2;
+}
+
+// What an animation does after its last step
+enum AnimationEnd {
+    LOOP = 0;
+    // Plays the steps in the other order, and so on
+    BOUNCE = 1;
+    STOP = 2;
+}
+
+// The planes that an animation shows of one image
+message PlayedImage {
+    // What does not move: the image, its pixels, and its channel or Stokes if they are not played
+    ImagePlane plane = 1;
+    AnimationAxis axis = 2;
+    // With PLAY_OTHER_AXIS: the axis in the order of the file, from 0. It is not in the positions of `plane`
+    sfixed32 file_axis = 3;
+    // The image goes to places[i] at the step steps[i], and stays there until its next one. The steps rise.
+    // Without `steps`, there is one place for each step
+    repeated sfixed32 places = 4;
+    repeated sfixed32 steps = 5;
+    // In encoded coordinates
+    repeated sfixed32 visible_tiles = 6;
+}
+
 // START_ANIMATION:
 // Starts an animation, as defined by the start, stop and step definitions.
 // Backend responds with START_ANIMATION_ACK
@@ -33,6 +63,13 @@ message StartAnimation {
     // In encoded coordinates
     repeated sfixed32 visible_tiles = 1000;
     TileCompression compression = 1001;
+    // The fields below, `frame_rate` and `compression` replace all others, which will go.
+    // The images that take part, each one once
+    repeated PlayedImage images = 12;
+    // The steps are numbered from 0
+    sfixed32 step_count = 13;
+    sfixed32 start_step = 14;
+    AnimationEnd at_end = 15;
 }
 
 // START_ANIMATION_ACK

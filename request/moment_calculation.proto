@@ -10,6 +10,8 @@ import "selection.proto";
 message MomentOutput {
     Moment moment = 1;
     sfixed32 file_id = 2;
+    // The name of the image, chosen by the frontend
+    string name = 3;
 }
 
 message MomentCalculation {
